@@ -1,0 +1,8 @@
+{
+ "servidor": "backend/src/modules/estatisticas/pivot",
+ "arquivos": {
+  "tipos.ts": "efc9fb63b2076b0eb154a018ea9163be1b873b068b2daf68cd8a15c8461df5b1",
+  "pivotize.ts": "144254dce5aac592775edc169061aefa9bf71e9e7cdd4e18e9369b2d9498cf65",
+  "medidas.ts": "fc3a56f4f5e4e10ea2640c5c71ed1c195fa05252f5f8992d4eb3ad49a3f600bc"
+ }
+}

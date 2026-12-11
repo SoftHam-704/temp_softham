@@ -1,0 +1,2231 @@
+/*
+ * PEDIDOS NO MODELO DO V1 (decisão do Hamilton, 08/11/2026: "a tela da F8 ficou horrível — seguir NA ÍNTEGRA o V1").
+ * Pele CLARA/CREME do V1 (CadastroShell `G`), listagem + editor em tela cheia com trilho PRINC./ITENS/FATURAS/COMPR.
+ * Tudo escopado em `.pv1` (listagem) e `.ped-raiz.pv1` (editor, que reaproveita os campos do PedKit trocando só os tokens).
+ * Fontes >= 12px (guarda-corpo da casa; o V1 usava 7-10px). Rolagem funciona, trilho não aparece (regra global).
+ */
+
+.pv1 {
+  /* TODA a cor vem dos tokens do Financeiro (`.fin-raiz`, docs/TEMA-FINANCEIRO.md): nada de hex aqui */
+  --v1-bg: var(--fin-bg);
+  --v1-card: var(--fin-card);
+  --v1-hi: var(--fin-card-2);
+  --v1-borda: var(--fin-borda);
+  --v1-texto: var(--fin-texto);
+  --v1-sec: var(--fin-texto-2);
+  --v1-mudo: var(--fin-texto-3);
+  --v1-acento: var(--fin-nevoa);
+  --v1-ok: var(--fin-ok);
+  --v1-risco: var(--fin-risco);
+
+  /* MATIZES COM SIGNIFICADO: só derivados dos sinais que o Financeiro já tem (teal = ok · âmbar = atenção · vermelho = risco);
+     azul, roxo e verde nascem de MISTURAS desses tokens (oklch gira o matiz). Nada de hex. Texto = matiz clareado com o texto
+     do tema (contraste AA sobre o cartão escuro). */
+  --pv-teal: var(--fin-ok);
+  --pv-ambar: var(--fin-aviso);
+  --pv-vermelho: var(--fin-risco);
+  --pv-ciano: var(--fin-teal-vivo);
+  --pv-neutro: var(--fin-prata);
+  --pv-azul: color-mix(in oklch, var(--fin-teal-marca) 78%, var(--fin-risco) 22%);
+  --pv-roxo: color-mix(in oklch, var(--fin-teal-marca) 50%, var(--fin-risco) 50%);
+  --pv-verde: color-mix(in oklch, var(--fin-ok) 65%, var(--fin-aviso) 35%);
+  color: var(--fin-texto);
+  font-size: 13px;
+}
+
+.pv1 .pv1-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.pv1 .pv1-mute {
+  color: var(--v1-mudo);
+}
+
+/* ───────────────────────── LISTAGEM ───────────────────────── */
+
+.pv1-lista {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--v1-bg);
+  overflow: hidden;
+}
+.pv1-lista__topo {
+  flex: none;
+  padding: 8px 12px 6px;
+  border-bottom: 1px solid var(--v1-borda);
+  display: grid;
+  gap: 6px;
+}
+.pv1-lista__linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pv1-lista__linha--fim {
+  justify-content: flex-start;
+}
+.pv1-titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--v1-texto);
+}
+.pv1-titulo span {
+  color: var(--v1-acento);
+}
+.pv1-lista__filtros {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.pv1-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  background: var(--v1-hi);
+  color: var(--v1-texto);
+  font-size: 13px;
+}
+.pv1-chip input {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  min-width: 0;
+}
+.pv1-chip input[type="date"] {
+  width: 118px;
+}
+.pv1-select {
+  padding-right: 6px;
+  font-weight: 600;
+}
+.pv1-busca {
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+.pv1-busca input {
+  width: 100%;
+}
+.pv1-icone,
+.pv1-icone {
+  width: 30px;
+  justify-content: center;
+  padding: 0;
+}
+.pv1 button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pv1-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.pv1-stats__item {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 10px;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  background: var(--v1-card);
+}
+.pv1-stats__rot {
+  font-size: 12px;
+  color: var(--v1-mudo);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pv1-stats__val {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--v1-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv1-lista__corpo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 188px minmax(300px, 1fr) minmax(360px, 1.05fr);
+}
+
+.pv1-ind {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--v1-borda);
+  background: var(--v1-card);
+}
+.pv1-ind__cab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--v1-sec);
+  border-bottom: 1px solid var(--v1-borda);
+}
+.pv1-ind__nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.pv1-ind__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--v1-texto);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.pv1-ind__item:hover {
+  background: var(--v1-hi);
+}
+.pv1-ind__item--on {
+  background: var(--fin-acao);
+  color: var(--fin-acao-texto);
+}
+.pv1-ind__item--sel {
+  background: color-mix(in srgb, var(--fin-nevoa) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--v1-texto);
+}
+.pv1-ind__nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pv1-lista__col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--v1-borda);
+}
+.pv1-lista__colcab {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--v1-borda);
+}
+.pv1-lista__conta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--v1-sec);
+}
+.pv1-abas {
+  display: flex;
+  gap: 4px;
+}
+.pv1-aba {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-borda);
+  background: var(--v1-hi);
+  color: var(--v1-texto);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pv1-aba--on {
+  background: var(--fin-acao);
+  color: var(--fin-acao-texto);
+  border-color: var(--fin-acao);
+}
+.pv1-lista__itens {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.pv1-vazio {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 40px 12px;
+  color: var(--v1-mudo);
+  font-weight: 700;
+}
+.pv1-vazio--erro {
+  color: var(--v1-risco);
+}
+
+.pv1-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--v1-borda);
+  border-left: 4px solid var(--v1-texto);
+  border-radius: 8px;
+  background: var(--v1-hi);
+  color: var(--v1-texto);
+  cursor: pointer;
+}
+.pv1-card:hover {
+  background: var(--fin-card-2);
+}
+.pv1-card--on {
+  background: color-mix(in srgb, var(--fin-teal-vivo) 16%, var(--fin-card));
+  border-color: var(--fin-nevoa);
+}
+.pv1-card__esq {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pv1-card__cli {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+.pv1-card__cli b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv1-card__cnpj,
+.pv1-card__oc {
+  font-size: 12px;
+  color: var(--v1-sec);
+}
+.pv1-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.pv1-card__meta i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--v1-mudo);
+}
+.pv1-card__num {
+  font-weight: 800;
+}
+.pv1-card__dir {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  flex: none;
+  font-size: 14px;
+}
+.pv1-selo {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* detalhe */
+.pv1-det {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  background: var(--v1-card);
+}
+.pv1-det--vazio {
+  place-items: center;
+  align-content: center;
+  color: var(--v1-mudo);
+  font-weight: 700;
+}
+.pv1-det__cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pv1-det__num {
+  font-size: 22px;
+  font-weight: 900;
+}
+.pv1-det__valor {
+  display: grid;
+  justify-items: end;
+}
+.pv1-det__valor b {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--v1-ok);
+}
+.pv1-det__cli {
+  display: grid;
+  gap: 2px;
+}
+.pv1-det__cli b {
+  font-size: 15px;
+}
+.pv1-det__info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+.pv1-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.pv1-info b {
+  margin-left: auto;
+}
+.pv1-acoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.pv1-acao {
+  justify-content: center;
+  height: 32px;
+}
+.pv1-cards2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pv1-bloco {
+  padding: 8px 10px;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  background: var(--v1-hi);
+}
+.pv1-bloco h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--v1-sec);
+}
+.pv1-bloco p {
+  margin: 0;
+  font-size: 13px;
+}
+.pv1-ult {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+.pv1-ult li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pv1-dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.pv1-dados dt {
+  font-size: 12px;
+  color: var(--v1-mudo);
+  font-weight: 700;
+}
+.pv1-dados dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.pv1-novo {
+  position: absolute;
+  right: 16px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--fin-nevoa);
+  border-radius: 999px;
+  background: var(--fin-acao);
+  color: var(--fin-acao-texto);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+/* ───────────────────────── EDITOR ───────────────────────── */
+
+.ped-raiz.pv1 .pv1-ed {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.pv1-ed__cab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--fin-petroleo);
+  color: var(--fin-texto);
+}
+.pv1-ed__cab h1 {
+  margin: 0;
+}
+.pv1-ed__cab .pv1-ed__num {
+  color: var(--fin-texto);
+  font-weight: 700;
+}
+.pv1-ed__total {
+  margin-left: auto;
+  display: grid;
+  justify-items: end;
+}
+.pv1-ed__total span:first-child {
+  font-size: 12px;
+  color: var(--fin-texto-2);
+  text-transform: uppercase;
+}
+.pv1-ed__total span:last-child {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--v1-acento);
+  font-variant-numeric: tabular-nums;
+}
+.pv1-ed__corpo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+.pv1-trilho {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 6px;
+  background: var(--v1-card);
+  border-right: 1px solid var(--v1-borda);
+}
+.pv1-trilho button {
+  padding: 10px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v1-sec);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.pv1-trilho button[aria-selected="true"] {
+  background: var(--fin-acao);
+  color: var(--fin-acao-texto);
+}
+.pv1-trilho button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pv1-painel {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+}
+.pv1-painel[hidden] {
+  display: none;
+}
+.pv1-painel--itens {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+  overflow: hidden;
+}
+.pv1-painel--itens[hidden] {
+  display: none;
+}
+
+.pv1-linha {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pv1-linha--topo {
+  grid-template-columns: 1.1fr 0.9fr 1.2fr 1fr 0.8fr;
+  align-items: stretch;
+}
+.pv1-linha--2 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pv1-linha--3 {
+  grid-template-columns: 1.4fr 1fr 1fr;
+}
+.pv1-cartao {
+  position: relative;
+  padding: 8px 10px;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  background: var(--v1-hi);
+  min-width: 0;
+}
+.pv1-cartao > h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--v1-sec);
+}
+.pv1-cartao--desc {
+  grid-column: 1 / -1;
+}
+.pv1-cartao--desc .ped-descontos-bloco {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pv1-trocar {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.pv1-trocar[aria-disabled="true"] {
+  cursor: default;
+}
+.pv1-resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 10px;
+  align-items: start;
+}
+.pv1-fin {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  background: var(--v1-hi);
+}
+.pv1-fin h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--v1-sec);
+}
+.pv1-fin__lin {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.pv1-fin__lin b {
+  font-variant-numeric: tabular-nums;
+}
+.pv1-fin__total {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fin-petroleo);
+  border: 1px solid var(--fin-petroleo-2);
+  color: var(--fin-texto);
+  display: grid;
+}
+.pv1-fin__total span:first-child {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--fin-texto-2);
+}
+.pv1-fin__total span:last-child {
+  font-size: 20px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.pv1-gradeV1 {
+  height: 240px;
+  min-height: 0;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--fin-card);
+}
+.pv1-gradeV1--itens {
+  height: auto;
+  flex: 1;
+}
+.pv1-rodape {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--v1-borda);
+  background: var(--v1-card);
+}
+.pv1-rodape__conta {
+  margin-right: auto;
+  font-weight: 800;
+}
+.pv1-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+.pv1-col--rolagem {
+  overflow-y: auto;
+}
+.pv1-entrada {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+.pv1-entrada__acoes {
+  display: flex;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+.pv1-cat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+.pv1-cat__filtro {
+  background: var(--fin-in-bg);
+  border-color: var(--fin-in-borda) !important;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--v1-borda);
+  border-radius: 6px;
+  background: var(--fin-card);
+  color: var(--v1-texto);
+  font-size: 13px;
+}
+.pv1-cat__lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--v1-borda);
+  border-radius: 8px;
+  background: var(--fin-card);
+}
+.pv1-cat__lin {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--fin-borda);
+  background: transparent;
+  color: var(--v1-texto);
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pv1-cat__lin:hover {
+  background: color-mix(in srgb, var(--fin-teal-vivo) 14%, transparent);
+}
+.pv1-cat__lin span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv1-hist {
+  flex: none;
+}
+.pv1-gradeV1--hist {
+  height: 150px;
+  flex: none;
+}
+.pv1-embreve {
+  padding: 14px;
+  border: 1px dashed var(--v1-borda);
+  border-radius: 8px;
+  color: var(--v1-mudo);
+  font-weight: 700;
+  background: var(--v1-hi);
+}
+.pv1-total3 {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.pv1-total3 b {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1400px) {
+  .pv1-lista__corpo {
+    grid-template-columns: 160px minmax(260px, 1fr) minmax(330px, 1fr);
+  }
+}
+
+/* F8c: a entrada de item tem 4 colunas (seq, código, complemento, descrição | %ADD, quantidade, preço-base, bruto | valores do servidor) */
+.pv1-entrada--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pv1-entrada--4 .ped-campo__in[readonly] {
+  background: var(--v1-card);
+}
+
+/* F8c: «Últimos pedidos do cliente» sem quebra de linha nos valores; o botão «+ NOVO» não cobre conteúdo */
+.pv1-ult li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 10px;
+}
+.pv1-ult li > * {
+  white-space: nowrap;
+}
+.pv1-ult li > b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pv1-cards2 {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+.pv1-lista__itens,
+.pv1-det {
+  padding-bottom: 72px;
+}
+
+/* F8c: entrada de item compacta (piso 1366x768: sobra altura para a grade) */
+.ped-raiz .pv1-entrada--4 {
+  --ped-in-h: 26px;
+  gap: 4px 8px;
+}
+.pv1-entrada--4 .ped-campo__rot {
+  font-size: 12px;
+}
+.pv1-painel--itens .pv1-cartao {
+  padding: 6px 10px;
+}
+
+/* cabeçalho da listagem dentro do FinHero compacto */
+.pv1-lista__heroi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+}
+.pv1-lista__topo.fin-barra {
+  padding: 8px 12px 6px;
+}
+
+/* rodapé reservado: o «+ NOVO» e o dock não cobrem lista nem detalhe */
+.pv1-lista__corpo {
+  margin-bottom: 52px;
+}
+.pv1-lista__itens,
+.pv1-det {
+  padding-bottom: 12px !important;
+}
+
+/* ───────── COR COM SIGNIFICADO (F8d) ───────── */
+.pv1 [class*="pv1-m--"],
+.pv1 [class*="pv1-selo--"],
+.pv1 [class*="pv1-v--"] {
+  --pv-x: var(--pv-neutro);
+}
+.pv1 .pv1-m--teal,
+.pv1 .pv1-selo--teal {
+  --pv-x: var(--pv-teal);
+}
+.pv1 .pv1-v--teal {
+  color: color-mix(in oklch, var(--pv-teal) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--ambar,
+.pv1 .pv1-selo--ambar {
+  --pv-x: var(--pv-ambar);
+}
+.pv1 .pv1-v--ambar {
+  color: color-mix(in oklch, var(--pv-ambar) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--vermelho,
+.pv1 .pv1-selo--vermelho {
+  --pv-x: var(--pv-vermelho);
+}
+.pv1 .pv1-v--vermelho {
+  color: color-mix(in oklch, var(--pv-vermelho) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--ciano,
+.pv1 .pv1-selo--ciano {
+  --pv-x: var(--pv-ciano);
+}
+.pv1 .pv1-v--ciano {
+  color: color-mix(in oklch, var(--pv-ciano) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--neutro,
+.pv1 .pv1-selo--neutro {
+  --pv-x: var(--pv-neutro);
+}
+.pv1 .pv1-v--neutro {
+  color: color-mix(in oklch, var(--pv-neutro) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--azul,
+.pv1 .pv1-selo--azul {
+  --pv-x: var(--pv-azul);
+}
+.pv1 .pv1-v--azul {
+  color: color-mix(in oklch, var(--pv-azul) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--roxo,
+.pv1 .pv1-selo--roxo {
+  --pv-x: var(--pv-roxo);
+}
+.pv1 .pv1-v--roxo {
+  color: color-mix(in oklch, var(--pv-roxo) 55%, var(--fin-texto));
+}
+.pv1 .pv1-m--verde,
+.pv1 .pv1-selo--verde {
+  --pv-x: var(--pv-verde);
+}
+.pv1 .pv1-v--verde {
+  color: color-mix(in oklch, var(--pv-verde) 55%, var(--fin-texto));
+}
+.pv1 .pv1-v--ambar,
+.pv1 .pv1-v--azul,
+.pv1 .pv1-v--verde {
+  font-variant-numeric: tabular-nums;
+}
+/* texto da cor = matiz clareado; fundo = matiz translúcido; borda = matiz */
+.pv1 [class*="pv1-selo--"] {
+  color: color-mix(in oklch, var(--pv-x) 55%, var(--fin-texto));
+  border-color: color-mix(in oklch, var(--pv-x) 70%, transparent);
+  background: color-mix(in oklch, var(--pv-x) 14%, transparent);
+}
+.pv1 .fin-selo.fin-selo--cancelado[class*="pv1-selo--"] {
+  border-style: dashed;
+}
+/* botões de ação do detalhe: tonalidade própria; desativados esmaecidos (a dica «Em breve» fica no title) */
+.pv1 .pv1-acao {
+  color: color-mix(in oklch, var(--pv-x) 55%, var(--fin-texto));
+  border-color: color-mix(in oklch, var(--pv-x) 60%, transparent);
+  background: color-mix(in oklch, var(--pv-x) 12%, transparent);
+}
+.pv1 .pv1-acao:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--pv-x) 24%, transparent);
+}
+.pv1 .pv1-acao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* faixa de totais: acento de cor por KPI (barra superior + rótulo) */
+.pv1 .pv1-stats__item[class*="pv1-m--"] {
+  border-top: 2px solid var(--pv-x);
+}
+.pv1 .pv1-stats__item[class*="pv1-m--"] .pv1-stats__rot {
+  color: color-mix(in oklch, var(--pv-x) 55%, var(--fin-texto));
+}
+/* editor: cartões de topo com acento superior por função; seções com barra lateral colorida */
+.pv1 .pv1-topo[class*="pv1-m--"] {
+  border-top: 3px solid var(--pv-x);
+}
+.pv1 .pv1-lado[class*="pv1-m--"] {
+  border-left: 3px solid var(--pv-x);
+}
+.pv1 .pv1-topo[class*="pv1-m--"] > h2,
+.pv1 .pv1-lado[class*="pv1-m--"] > h2 {
+  color: color-mix(in oklch, var(--pv-x) 55%, var(--fin-texto));
+}
+.pv1 .pv1-fin__total[class*="pv1-m--"] {
+  border-color: var(--pv-x);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--pv-x) 45%, transparent);
+}
+.pv1 .pv1-fin__total[class*="pv1-m--"] span:last-child {
+  color: color-mix(in oklch, var(--pv-x) 40%, var(--fin-texto));
+}
+
+/* F9a: visualizar = a mesma janela, campos desabilitados (fieldset sem moldura que não altera o layout) */
+.pv1 .pv1-fs {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pv1 .pv1-fs:disabled .ped-campo__in,
+.pv1 .pv1-fs:disabled select {
+  opacity: 0.8;
+  cursor: default;
+}
+.pv1 .pv1-painel--leitura {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* folha de impressão do pedido (modo papel do Financeiro) */
+.fin-impressao .pv1-imp__dados {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+}
+.fin-impressao .pv1-imp__dados dt {
+  font: 600 12px/1.2 var(--fin-font-texto);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fin-texto-3);
+}
+.fin-impressao .pv1-imp__dados dd {
+  margin: 0;
+  color: var(--fin-texto);
+  font-size: 13px;
+}
+
+/* popover de compartilhar (no fluxo do detalhe, sem cobrir nada) */
+.pv1 .pv1-compart {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+}
+.pv1 .pv1-compart p {
+  margin: 0;
+  font-size: 13px;
+}
+.pv1 .pv1-compart__acoes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pv1 .pv1-compart__aviso {
+  color: var(--fin-ok);
+  font-weight: 700;
+}
+
+/* na folha, descrição e títulos quebram linha em vez de cortar com reticências */
+.fin-impressao .pv1-imp__tab th,
+.fin-impressao .pv1-imp__tab td {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+}
+
+/* F9b: ciclo de vida: segunda grade de ações, «excluídos agora» e a confirmação (modal dentro da janela) */
+.pv1 .pv1-acoes--ciclo {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pv1 .pv1-acoes--ciclo .pv1-acao {
+  height: auto;
+  min-height: 32px;
+  padding: 4px 6px;
+  white-space: normal;
+  line-height: 1.15;
+}
+.pv1 .pv1-excl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--fin-borda);
+  background: var(--fin-card-2);
+}
+.pv1 .pv1-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: var(--fin-scrim);
+}
+.pv1 .pv1-modal__cartao {
+  width: min(560px, calc(100% - 32px));
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+}
+.pv1 .pv1-modal__titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-modal__texto {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-modal__campo {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fin-texto-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.pv1 .pv1-modal__campo input,
+.pv1 .pv1-modal__campo select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 8px;
+  background: var(--fin-in-bg);
+  color: var(--fin-texto);
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.pv1 .pv1-modal__erro {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--fin-risco) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fin-risco) 12%, transparent);
+  color: color-mix(in oklch, var(--fin-risco) 45%, var(--fin-texto));
+  font-weight: 700;
+}
+.pv1 .pv1-modal__ok p {
+  margin: 0;
+  font-weight: 700;
+  color: var(--fin-ok);
+}
+.pv1 .pv1-modal__ok .pv1-modal__aviso {
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-modal__botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ───────────────────────── FATURAR (F10d): diálogo de notas da indústria ─────────────────────────
+   Pele do Financeiro (tokens --fin-* / --pv-*, zero hex). Barra: neutro = saldo · teal = atingiu o limiar do servidor ·
+   âmbar = excesso. Números em Inter (tabular). Nada abaixo de 12px. Sem animação de largura. */
+.pv1 .pv1-modal__cartao.pv1-fat {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  gap: 6px;
+}
+.pv1 .pv1-fat__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pv1 .pv1-fat__quem {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-fat__resumo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 10px;
+  background: var(--fin-card-2);
+}
+.pv1 .pv1-fat__cel {
+  display: grid;
+  gap: 2px;
+}
+.pv1 .pv1-fat__rot {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fin-texto-3);
+}
+.pv1 .pv1-fat__num {
+  font-family: var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+}
+.pv1 .pv1-fat__cel .pv1-fat__num {
+  font-size: 16px;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-fat__barra {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--fin-prata) 22%, transparent);
+  overflow: hidden;
+}
+.pv1 .pv1-fat__barra > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fin-prata);
+}
+.pv1 .pv1-fat__barra--ok > i {
+  background: var(--fin-ok);
+}
+.pv1 .pv1-fat__barra--aviso > i {
+  background: var(--fin-aviso);
+}
+.pv1 .pv1-fat__aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pv1 .pv1-fat__aviso--aviso {
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-fat__aviso--ok {
+  color: var(--fin-ok);
+}
+.pv1 .pv1-fat__avisos {
+  display: grid;
+  gap: 2px;
+}
+.pv1 .pv1-fat__notas {
+  display: flex;
+  flex-direction: column;
+  max-height: 148px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pv1 .pv1-fat__grade {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.pv1 .pv1-fat__excluir {
+  color: color-mix(in oklch, var(--fin-risco) 55%, var(--fin-texto));
+}
+.pv1 .pv1-fat__vazio {
+  margin: 0;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--fin-texto-3);
+  border-top: 1px solid var(--fin-borda);
+}
+.pv1 .pv1-fat__form {
+  display: grid;
+  grid-template-columns: 110px 150px 150px 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+.pv1 .pv1-fat__form .pv1-modal__campo {
+  min-width: 0;
+}
+.pv1 .pv1-fat__form .pv1-modal__campo input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* raspa R3b — último faturamento, edição de nota e saldo encerrado */
+.pv1 .pv1-fat__extra {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-fat__ultimo input {
+  width: 16px;
+  height: 16px;
+}
+.pv1 .pv1-fat__saldo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-fat__encerrar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 220px 1fr auto auto;
+  align-items: end;
+  gap: 8px;
+}
+.pv1 .pv1-fat__lancar {
+  height: 32px;
+}
+/* recusa de regra conhecida (nota repetida, exclusão recusada, validação): âmbar, nunca vermelho */
+.pv1 .pv1-fat__recusa {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--fin-aviso) 55%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  color: color-mix(in oklch, var(--fin-aviso) 45%, var(--fin-texto));
+  font-weight: 700;
+}
+.pv1 .pv1-fat__confirma {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--fin-risco) 55%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fin-risco) 8%, transparent);
+}
+
+/* ───────────────────────── ENVIAR À INDÚSTRIA (F10e-4): diálogo de três caminhos ─────────────────────────
+   Pele do Financeiro (tokens --fin-*; zero hex). Piso 1366x768: três cartões lado a lado, nada abaixo de 12px, sem trilho
+   (rolagem funciona, trilho não aparece: regra global). Teal = enviado/registrado · âmbar = atenção/recusa de regra/incerto ·
+   vermelho só erro inesperado. Nenhuma animação. */
+.pv1 .pv1-modal__cartao.pv1-env {
+  padding: 10px 14px;
+  width: min(1240px, calc(100% - 24px));
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  scrollbar-width: none; /* rolagem funciona, trilho não aparece (regra da casa; o `thin` global desenharia o trilho no Chromium) */
+  gap: 8px;
+}
+.pv1 .pv1-env__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pv1 .pv1-env__doc,
+.pv1 .pv1-env__aviso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+  font-size: 13px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-env__aviso--lista {
+  display: grid;
+  gap: 2px;
+}
+.pv1 .pv1-env__aviso-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pv1 .pv1-env__aviso--ambar {
+  border-color: color-mix(in srgb, var(--fin-aviso) 55%, transparent);
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  color: var(--fin-texto);
+}
+.pv1 .pv1-env__cartoes {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+/* o histórico divide a grade com os cartões curtos (colunas 2 e 3, abaixo do WhatsApp e do Outro meio): o cartão do e-mail,
+   que é o mais alto, ocupa as duas linhas. Sem cartões (desfecho/incerto/indisponível) o histórico ocupa a linha toda. */
+.pv1 .pv1-env__cartoes[data-cards="1"] > .pv1-env__cartao:first-child {
+  grid-row: 1 / span 2;
+}
+.pv1 .pv1-env__cartoes[data-cards="1"] > .pv1-env__hist {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  align-self: start;
+}
+.pv1 .pv1-env__cartoes[data-cards="0"] {
+  grid-template-columns: 1fr;
+}
+.pv1 .pv1-env__cartao {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 10px;
+  background: var(--fin-card);
+  min-width: 0;
+}
+.pv1 .pv1-env__cartao h3,
+.pv1 .pv1-env__hist h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-env__cartao p {
+  margin: 0;
+  font-size: 12px;
+}
+.pv1 .pv1-env__de b {
+  color: var(--fin-texto);
+}
+.pv1 .pv1-env__link {
+  margin-left: 8px;
+  border: 0;
+  background: none;
+  color: var(--fin-teal-vivo);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pv1 .pv1-env__para {
+  display: grid;
+  gap: 2px;
+}
+.pv1 .pv1-env__chk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fin-texto-2);
+  overflow-wrap: anywhere;
+}
+.pv1 .pv1-env__texto {
+  width: 100%;
+  resize: none;
+  /* 2 linhas INTEIRAS: 2 x 18px de linha + 4px em cima + 2 x 1px de borda, e ZERO padding embaixo (o padding de baixo deixava
+     a ponta da 3ª linha aparecer); nenhuma meia linha visível */
+  box-sizing: border-box;
+  height: 42px;
+  line-height: 18px;
+  padding: 4px 8px 0;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 8px;
+  background: var(--fin-in-bg);
+  color: var(--fin-texto);
+  font-family: inherit;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  scrollbar-width: none;
+}
+.pv1 .pv1-env__erro {
+  margin: 0;
+  color: var(--fin-aviso);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pv1 .pv1-env__passos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.pv1 .pv1-env__confirma {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--fin-ok) 50%, transparent);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pv1 .pv1-env__desfecho {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 10px;
+}
+.pv1 .pv1-env__desfecho p {
+  margin: 0;
+  font-size: 13px;
+}
+.pv1 .pv1-env__desfecho-tit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.pv1 .pv1-env__desfecho--ok {
+  border-color: color-mix(in srgb, var(--fin-ok) 60%, transparent);
+  background: color-mix(in srgb, var(--fin-ok) 10%, transparent);
+}
+.pv1 .pv1-env__desfecho--regra,
+.pv1 .pv1-env__desfecho--incerto {
+  border-color: color-mix(in srgb, var(--fin-aviso) 60%, transparent);
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+}
+.pv1 .pv1-env__desfecho-aviso {
+  color: var(--fin-aviso);
+  font-weight: 700;
+}
+.pv1 .pv1-env__hist ul {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pv1 .pv1-env__hist li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--fin-texto-2);
+}
+
+/* ───────────────────── TROCAR CLIENTE / DUPLICAR PARA OUTRO CLIENTE (Onda 1 B2) ─────────────────────
+   Diálogo da lista: escolher o cliente, ver a DIFERENÇA calculada pelo servidor, confirmar. Tokens --fin-*, nada abaixo de 12px,
+   rolagem sem trilho. Verde/teal = ficou mais barato para o cliente · âmbar = mais caro · vermelho = o motor recusou o item. */
+.pv1 .pv1-modal__cartao.pv1-troca {
+  width: min(1040px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 8px;
+  padding: 12px 16px;
+}
+/* o miolo rola (sem trilho); o cabeçalho e os botões ficam SEMPRE à vista: confirmar nunca some para baixo da dobra */
+.pv1 .pv1-troca__corpo {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.pv1 .pv1-troca .pv1-modal__botoes {
+  flex-shrink: 0;
+}
+.pv1 .pv1-troca__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pv1 .pv1-troca__busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pv1 .pv1-troca__busca input {
+  flex: 1;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 8px;
+  background: var(--fin-in-bg);
+  color: var(--fin-texto);
+  font-size: 14px;
+}
+.pv1 .pv1-troca__achados {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 168px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.pv1 .pv1-troca__achado {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+  color: var(--fin-texto);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.pv1 .pv1-troca__achado:hover,
+.pv1 .pv1-troca__achado:focus-visible {
+  border-color: var(--fin-nevoa);
+}
+.pv1 .pv1-troca__quem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+  font-size: 14px;
+}
+.pv1 .pv1-troca__seta {
+  color: var(--fin-texto-3);
+}
+.pv1 .pv1-troca__totais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pv1 .pv1-troca__total {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+  font-size: 12px;
+  color: var(--fin-texto-3);
+}
+.pv1 .pv1-troca__total b {
+  font-size: 16px;
+  color: var(--fin-texto);
+  font-variant-numeric: tabular-nums;
+}
+.pv1 .pv1-troca__total--menor b {
+  color: var(--fin-ok);
+}
+.pv1 .pv1-troca__total--maior b {
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-troca__grade {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.pv1 .pv1-troca__linha--muda {
+  background: color-mix(in srgb, var(--fin-aviso) 7%, transparent);
+}
+.pv1 .pv1-troca__linha--erro {
+  background: color-mix(in srgb, var(--fin-aviso) 16%, transparent);
+}
+.pv1 .pv1-troca__dif--menor {
+  color: var(--fin-ok);
+}
+.pv1 .pv1-troca__dif--maior {
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-troca__erro-item {
+  color: var(--fin-aviso);
+  font-weight: 700;
+}
+/* o motor recusar um item é REGRA conhecida (sem preço na tabela): âmbar, nunca o vermelho do erro inesperado */
+.pv1 .pv1-troca__recusa {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--fin-aviso) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  color: var(--fin-aviso);
+  font-weight: 700;
+}
+.pv1 .pv1-troca__lista {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-troca__aviso {
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-troca__vendedor {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.pv1 .pv1-lista__heroi-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ───────────────────── LISTA DE RASCUNHOS (Onda 1 B2) ───────────────────── */
+.pv1.pv1-rasc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.pv1 .pv1-rasc__nota {
+  margin: 0 16px;
+}
+.pv1 .pv1-rasc__grade {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px;
+  overflow: hidden;
+}
+.pv1 .pv1-rasc__confirma {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Onda 2 (2.4): o cartão do histórico ganha a aba «Expandir mix»; a aba ativa fica sublinhada no acento do tema */
+.pv1-hist__abas {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pv1-hist__aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.pv1-hist__aba[aria-selected="true"] {
+  opacity: 1;
+  border-bottom-color: var(--fin-teal-vivo);
+}
+.pv1-hist__aba:focus-visible {
+  outline: 2px solid var(--fin-teal-vivo);
+  outline-offset: 1px;
+}
+
+/* ───────────────────────── REVISÃO DO J DO PORTAL (melhorias do lado do REP, 26/11/2026) ─────────────────────────
+   Botão ao lado do selo (não acrescenta altura ao detalhe) + o diálogo por cima da janela, no piso 1366x768 sem barra
+   de rolagem: duas colunas que cabem; a lista do texto do lojista rola por dentro (trilho invisível, regra global). */
+.pv1 .pv1-det__selos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.pv1 .pv1-det__revisar {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  gap: 4px;
+}
+.pv1 .pv1-modal__cartao.pv1-rev {
+  width: min(900px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.pv1 .pv1-rev__corpo {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 14px;
+}
+.pv1 .pv1-rev__col {
+  min-height: 0;
+  max-height: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.pv1 .pv1-rev__tit {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-rev__ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fin-ok);
+}
+.pv1 .pv1-rev__avisos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pv1 .pv1-rev__avisos li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--fin-aviso) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-rev__avisos li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-rev__dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.pv1 .pv1-rev__dados dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fin-texto-3);
+}
+.pv1 .pv1-rev__dados dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pv1 .pv1-rev__linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.pv1 .pv1-rev__linha {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.pv1 .pv1-rev__linha--fora {
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--fin-aviso);
+}
+.pv1 .pv1-rev__n {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--fin-texto-3);
+  text-align: right;
+}
+.pv1 .pv1-rev__txt {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+.pv1 .pv1-rev__motivo {
+  font-size: 12px;
+  font-weight: 700;
+  color: color-mix(in oklch, var(--fin-aviso) 70%, var(--fin-texto));
+  text-align: right;
+}
+.pv1 .pv1-modal__conferir {
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--fin-aviso) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+}
+.pv1 .pv1-modal__conferir p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-modal__conferir ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--fin-texto-2);
+}
+
+/* ── D-31 (C2/C3): diálogos de Consolidar / Desfazer consolidação — prévia do servidor numa DbGrid curta ── */
+.pv1 .pv1-modal__cartao.pv1-modal__cartao--largo {
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  scrollbar-width: none; /* rolagem funciona, trilho não aparece (regra da casa) */
+}
+.pv1 .pv1-consol__grade {
+  display: flex;
+  flex-direction: column;
+  height: 190px;
+  min-height: 0;
+}
+.pv1 .pv1-consol__totais b {
+  font-family: Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.pv1 .pv1-consol__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ───────── Raspa R2 (item 9): chip «A faturar», saldo no cartão, resumo do cliente (curva ABC + 12 meses) ───────── */
+.pv1-afaturar {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--fin-texto-2);
+}
+.pv1-afaturar--on {
+  border-color: var(--pv-ambar);
+  color: var(--fin-texto);
+  box-shadow: inset 0 0 0 1px var(--pv-ambar);
+}
+.pv1-card__saldo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pv-ambar);
+  white-space: nowrap;
+}
+.pv1-resumo__grade {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.pv1-resumo__curva {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 2px;
+  font-size: 12px;
+}
+.pv1-abc {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 900;
+  border: 2px solid var(--fin-borda);
+  color: var(--fin-texto-2);
+}
+.pv1-abc--a {
+  border-color: var(--pv-teal);
+  color: var(--pv-teal);
+}
+.pv1-abc--b {
+  border-color: var(--pv-ambar);
+  color: var(--pv-ambar);
+}
+.pv1-abc--c,
+.pv1-abc--sem {
+  border-color: var(--fin-borda);
+  color: var(--fin-texto-3);
+}
+.pv1-resumo__pct {
+  font-weight: 700;
+}
+.pv1-resumo__periodo {
+  margin-top: 2px;
+}
+.pv1-resumo__serie {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 4px;
+  min-width: 0;
+}
+.pv1-resumo__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.pv1-resumo__marca {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.pv1-resumo__marca--fat {
+  background: var(--pv-teal);
+}
+.pv1-resumo__marca--qtd {
+  background: var(--fin-texto-2);
+}
+.pv1-resumo__grafico {
+  height: 110px;
+  min-width: 0;
+}
+.pv1-resumo__dica {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 6px;
+  background: var(--fin-card);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────── Raspa R2 (item 4): diálogo «Imprimir pedido» (modelos com nome, ordem, grupos, Excel) ───────── */
+.pv1 .pv1-modal__cartao.pv1-imp {
+  width: min(560px, 94vw);
+}
+.pv1 .pv1-imp__modelos {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.pv1 .pv1-imp__modelo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pv1 .pv1-imp__modelo input {
+  grid-row: span 2;
+  margin-top: 3px;
+}
+.pv1 .pv1-imp__modelo--on {
+  border-color: var(--fin-ok);
+  box-shadow: inset 0 0 0 1px var(--fin-ok);
+}
+.pv1 .pv1-imp__nome {
+  font-weight: 700;
+  font-size: 14px;
+}
+.pv1 .pv1-imp__desc {
+  font-size: 12px;
+  color: var(--fin-texto-2);
+}
+.pv1 .pv1-imp__linha {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.pv1 .pv1-imp__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+/* ───────── Raspa R2 (itens 5–7): ações em lote dos itens, «Permitir itens repetidos», prévia dos múltiplos ───────── */
+.pv1 .pv1-itens__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pv1 .pv1-prod {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pv1 .pv1-prod__btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.pv1 .pv1-prod__btn--excluir {
+  color: var(--fin-risco);
+}
+.pv1 .pv1-repetidos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fin-texto-2);
+  white-space: nowrap;
+}
+/* raspa R3b — 5 · IPI/ST: dois percentuais lado a lado, com o % fixo do PedCampo */
+.pv1 .pv1-modal__cartao.pv1-imp {
+  width: min(420px, calc(100% - 32px));
+}
+.pv1 .pv1-imp__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pv1 .pv1-imp__erro {
+  /* recusa de regra = âmbar (o vermelho é só de Excluir/erro inesperado) */
+  color: color-mix(in oklch, var(--fin-aviso) 45%, var(--fin-texto));
+  font-weight: 700;
+}
+.pv1 .pv1-modal__cartao.pv1-mult {
+  width: min(680px, 94vw);
+}
+.pv1 .pv1-mult__tab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.pv1 .pv1-mult__tab th,
+.pv1 .pv1-mult__tab td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--fin-borda);
+  text-align: left;
+}
+.pv1 .pv1-mult__tab .pv1-al-d {
+  text-align: right;
+}
+
+/* ── Portais (onda R4, A1): o arquivo para o portal da indústria. Cabe no piso 1366x768 sem rolagem. Recusa de regra
+   (aviso que bloqueia, texto do servidor) é âmbar: o vermelho é só de Excluir/erro inesperado (faturarTela.test). ── */
+.pv1 .pv1-modal__cartao.pv1-pti {
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+.pv1 .pv1-pti .pv1-modal__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pv1 .pv1-pti__dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+}
+.pv1 .pv1-pti__dados dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fin-texto-3);
+}
+.pv1 .pv1-pti__dados dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pv1 .pv1-pti__avisos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pv1 .pv1-pti__avisos li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--fin-aviso) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-pti__avisos li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fin-aviso);
+}
+.pv1 .pv1-pti__avisos li.pv1-pti__aviso--bloqueia {
+  border-width: 2px;
+  border-color: var(--fin-aviso);
+  font-weight: 700;
+}
+.pv1 .pv1-pti__nota {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fin-texto-3);
+}
+.pv1 .pv1-pti__pergunta {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 8px;
+}
+.pv1 .pv1-pti__pergunta p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fin-texto);
+}
+.pv1 .pv1-pti__pergunta-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pv1 .pv1-pti__ok,
+.pv1 .pv1-pti__erro {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pv1 .pv1-pti__ok {
+  color: var(--fin-ok);
+}
+.pv1 .pv1-pti__erro {
+  color: var(--fin-aviso);
+}

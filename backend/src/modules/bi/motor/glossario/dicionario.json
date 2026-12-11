@@ -1,0 +1,2702 @@
+[
+  {
+    "id": "hoje.manchete",
+    "aba": "hoje",
+    "tipo": "resumo",
+    "titulo": "Manchete operacional",
+    "oQueMostra": "Três linhas curtas do dia: quantos clientes ativos pararam de comprar, quanto você vendeu no mês e como está a meta do mês.",
+    "comoLer": [
+      "1ª linha = ação (clientes parados há {DIAS_SEM_COMPRAR} dias ou mais; a lista está no cartão 'Quem parou de comprar').",
+      "2ª linha = vendas do mês aberto até o 'dados até' e a variação contra o mesmo dia do ano anterior.",
+      "3ª linha (só se há meta) = % da meta do mês atingido e quanto falta ou sobra."
+    ],
+    "colunas": [
+      {
+        "nome": "Horizonte",
+        "significado": "O mês aberto, do dia 1 até o 'dados até'."
+      },
+      {
+        "nome": "Dados até",
+        "significado": "Data da última venda lançada."
+      },
+      {
+        "nome": "Clientes sem comprar",
+        "significado": "Clientes com cadastro ativo cuja última compra (em indústria com cadastro ativo) tem {DIAS_SEM_COMPRAR} dias ou mais; o histórico é a soma dos últimos {MESES_DO_HISTORICO_SEM_COMPRAR} meses dessas indústrias."
+      },
+      {
+        "nome": "Vendas do mês",
+        "significado": "Faturamento do dia 1 do mês aberto até 'dados até'; a variação é contra o mesmo intervalo do ano anterior."
+      },
+      {
+        "nome": "Meta do mês",
+        "significado": "Realizado ÷ meta do mês, só indústrias ativas com meta cadastrada; 'faltam' = meta − realizado, 'acima' = sobra."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Variação = (atual − base) ÷ base × 100. Atual = do dia 1 do mês aberto até 'dados até'; base = o mesmo intervalo (do dia 1 ao mesmo dia) um ano antes. Base zero: aparece '—'.",
+      "A meta considera o mês aberto inteiro (inclui pedido com data futura); por isso o 'realizado da meta' pode diferir dos 'faturados até o dia' — a diferença vem escrita no aviso 'Critério da meta'.",
+      "Os clientes sem comprar contam só cliente com cadastro ativo e só venda de indústria com cadastro ativo; ignoram o período do filtro (janela fixa do dia 1 do mês 11 meses atrás até 'dados até').",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Mês aberto é parcial: compare sempre com o mesmo dia do ano anterior, não com o mês cheio.",
+      "A aba Hoje avisa cedo (clientes sem comprar há {DIAS_SEM_COMPRAR}+ dias); a Equipe só chama de inativo depois de {DIAS_PARA_INATIVO} dias. Um cliente com 120 dias aparece em 'Quem parou de comprar' e ainda conta como ativo na Equipe.",
+      "Os '12 meses' também diferem: na Hoje vão do dia 1 do mês 11 meses atrás até 'dados até'; na Equipe são os últimos 365 dias corridos."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:726-774",
+      "src/iris/rotinas/montar.ts:753-764",
+      "src/iris/rotinas/hoje.consultas.ts:49-82",
+      "src/iris/rotinas/narrativas.ts:45"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "hoje.kpi_meta",
+    "aba": "hoje",
+    "tipo": "kpi",
+    "titulo": "Meta do mês",
+    "oQueMostra": "Quanto da meta do mês aberto você já atingiu.",
+    "comoLer": [
+      "Número grande = % atingido (realizado ÷ meta do mês).",
+      "Linha de apoio: 'Realizado R$ ÷ Meta R$'.",
+      "'Ritmo histórico' (abaixo) = quanto, em média, já estava vendido neste dia do mês em meses anteriores; entre parênteses, a faixa do pior ao melhor mês.",
+      "Sem cor de faixa: o cartão é neutro de propósito."
+    ],
+    "colunas": [
+      {
+        "nome": "% atingido",
+        "significado": "Realizado do mês ÷ meta do mês × 100."
+      },
+      {
+        "nome": "Realizado",
+        "significado": "Vendas P e F do mês aberto (inteiro, inclui pedido com data futura) das indústrias ativas que têm meta."
+      },
+      {
+        "nome": "Meta",
+        "significado": "Soma das metas do mês das indústrias ativas com meta cadastrada."
+      },
+      {
+        "nome": "Ritmo histórico (faixa mín a máx)",
+        "significado": "Mediana (e menor/maior) da fração do mês que já estava vendida neste mesmo dia nos até {MESES_DE_PERFIL} meses fechados anteriores, multiplicada pela meta do mês. Só aparece a partir do dia {DIA_MINIMO_DA_PROJECAO} e com pelo menos {PERFIL_MINIMO} meses de histórico."
+      },
+      {
+        "nome": "Faltam / por dia útil",
+        "significado": "Antes do dia {DIA_MINIMO_DA_PROJECAO} (ou com histórico curto): meta − realizado, dividido pelos dias úteis restantes (segunda a sexta, descontados os feriados nacionais)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Usa só o filtro de indústria. Ano e meses do filtro não mudam este cartão (a meta é sempre a do mês aberto); cliente, vendedor, UF, rede e linha não se aplicam (a meta é por indústria e por mês).",
+      "Janela: o mês aberto, fixa.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Indústria inativa ou sem meta fica fora da conta (aparece em 'Vendido sem meta', aba Metas).",
+      "Ritmo histórico é referência, não previsão."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:656-660",
+      "src/iris/rotinas/montar.ts:697-723",
+      "src/iris/rotinas/montar.ts:778-794",
+      "src/iris/rotinas/projecao.ts:49-63",
+      "src/iris/rotinas/aplicacao.ts:63-80",
+      "src/iris/rotinas/montar.ts:588-596",
+      "src/iris/rotinas/aplicacao.ts:80-92"
+    ],
+    "pendencias": [
+      "Verificado no código atual (montar.ts:588-596 e aplicacao.ts:80-92, 28/10): a meta da aba Hoje é fixa no mês aberto, ignora ano/meses do filtro e só aceita a indústria. Isso foi corrigido por outro agente durante esta revisão; se a correção for revertida, o texto deve voltar a 'segue o ano e os meses do filtro, como a aba Metas'."
+    ]
+  },
+  {
+    "id": "hoje.kpi_vendas",
+    "aba": "hoje",
+    "tipo": "kpi",
+    "titulo": "Vendas no mês",
+    "oQueMostra": "Quanto você vendeu no mês aberto até hoje e como isso se compara ao mesmo dia do ano passado.",
+    "comoLer": [
+      "Número grande = faturamento do mês até o 'dados até'.",
+      "Seta/percentual = variação contra o mesmo intervalo do ano anterior.",
+      "Linha de apoio traz os dois valores comparados e as datas."
+    ],
+    "colunas": [
+      {
+        "nome": "Valor",
+        "significado": "Faturamento de 01/mês até 'dados até'."
+      },
+      {
+        "nome": "vs. ano anterior",
+        "significado": "(atual − base) ÷ base, onde base = faturamento de 01/mês até o mesmo dia de um ano antes."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "@@REGRA_VALOR@@",
+      "Variação = (atual − base) ÷ base × 100. Atual = do dia 1 do mês aberto até 'dados até'; base = o mesmo intervalo (do dia 1 ao mesmo dia) um ano antes. Base zero: aparece '—'.",
+      "Segue as dimensões do filtro global; o período (ano/mês) NÃO muda este cartão (janela fixa do mês aberto)."
+    ],
+    "cuidados": [
+      "Sem cor de faixa (não há faixa para variação ainda).",
+      "Pedido com data futura não entra aqui (só o realizado até o dia)."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:796-811",
+      "src/iris/rotinas/hoje.consultas.ts:23-47",
+      "src/iris/rotinas/periodo.ts:111-115"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "hoje.kpi_cobertura",
+    "aba": "hoje",
+    "tipo": "kpi",
+    "titulo": "Clientes que compraram",
+    "oQueMostra": "Quantos clientes diferentes compraram no mês aberto, contra o mesmo período do ano anterior.",
+    "comoLer": [
+      "Número grande = clientes distintos com pelo menos 1 pedido de venda no mês até hoje.",
+      "Percentual = variação contra o mesmo intervalo do ano anterior.",
+      "Linha de apoio: quantos clientes havia na base de comparação."
+    ],
+    "colunas": [
+      {
+        "nome": "Clientes",
+        "significado": "Clientes distintos com pelo menos 1 pedido de venda (P ou F) de 01/mm até dd/mm (dia 1 do mês aberto até 'dados até'); conta todos os clientes, ativos ou não no cadastro."
+      },
+      {
+        "nome": "Base anterior",
+        "significado": "Mesma contagem entre 01/mês e o mesmo dia do ano anterior."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Cada cliente conta uma vez, não importa quantos pedidos fez.",
+      "Variação = (atual − base) ÷ base × 100. Atual = do dia 1 do mês aberto até 'dados até'; base = o mesmo intervalo (do dia 1 ao mesmo dia) um ano antes. Base zero: aparece '—'."
+    ],
+    "cuidados": [
+      "Conta qualquer cliente com venda no mês, inclusive o que depois foi inativado no cadastro.",
+      "Janela fixa (mês aberto): o período do filtro não muda este cartão."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:813-828",
+      "src/iris/rotinas/hoje.consultas.ts:23-47"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "hoje.kpi_ticket",
+    "aba": "hoje",
+    "tipo": "kpi",
+    "titulo": "Ticket médio no mês",
+    "oQueMostra": "Valor médio de cada pedido no mês aberto.",
+    "comoLer": [
+      "Número grande = faturamento ÷ número de pedidos.",
+      "Percentual = variação do ticket contra o mesmo período do ano anterior.",
+      "Linha de apoio mostra o faturamento, a quantidade de pedidos e o ticket da base."
+    ],
+    "colunas": [
+      {
+        "nome": "Ticket médio",
+        "significado": "Faturamento do mês até 'dados até' ÷ pedidos distintos do mesmo intervalo (arredondado a centavos)."
+      },
+      {
+        "nome": "Pedidos",
+        "significado": "Pedidos distintos; a identidade do pedido é (indústria, número)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Variação = (atual − base) ÷ base × 100. Atual = do dia 1 do mês aberto até 'dados até'; base = o mesmo intervalo (do dia 1 ao mesmo dia) um ano antes. Base zero: aparece '—'.",
+      "Ticket sem base (nenhum pedido no ano anterior) mostra sem variação.",
+      "@@REGRA_VALOR@@",
+      "@@REGRA_QUANTIDADE@@"
+    ],
+    "cuidados": [
+      "Ticket maior não é melhor nem pior por si: depende do mix e do porte dos clientes (por isso não tem cor de faixa).",
+      "Poucos pedidos no início do mês deixam o ticket instável."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:650-654",
+      "src/iris/rotinas/montar.ts:830-845",
+      "src/iris/chart/catalog.ts:294-300",
+      "src/iris/rotinas/faixas.ts:182-193"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "hoje.corrida_meta",
+    "aba": "hoje",
+    "tipo": "linha",
+    "titulo": "Corrida do mês contra a meta",
+    "oQueMostra": "Dia a dia do mês: quanto você acumulou de vendas e como isso se compara ao ritmo histórico necessário para a meta.",
+    "comoLer": [
+      "Eixo horizontal = dias do mês; vertical = R$ acumulado.",
+      "Linha 'Realizado acumulado' (azul) vai até o 'dados até'.",
+      "Tracejadas: 'Ritmo histórico (mediana)' (verde-água), 'Piso histórico (mín)' e 'Teto histórico (máx)' (cinza).",
+      "Estar acima da mediana = à frente do ritmo típico para chegar à meta."
+    ],
+    "colunas": [
+      {
+        "nome": "Realizado acumulado",
+        "significado": "Soma das vendas de cada dia desde o dia 1, só das indústrias ativas que têm meta."
+      },
+      {
+        "nome": "Ritmo histórico (mediana)",
+        "significado": "Para cada dia D: mediana da fração do mês já vendida até D nos até {MESES_DE_PERFIL} meses fechados anteriores × meta do mês."
+      },
+      {
+        "nome": "Piso / Teto histórico",
+        "significado": "O mesmo cálculo com a menor e a maior fração observada."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "As 3 linhas históricas só aparecem se: existe meta no mês, hoje é dia {DIA_MINIMO_DA_PROJECAO} ou depois e há pelo menos {PERFIL_MINIMO} meses de histórico. Senão o gráfico mostra só o acumulado e o texto diz quanto falta por dia útil.",
+      "Usa só o filtro de indústria. Ano e meses do filtro não mudam o gráfico (mês aberto fixo); cliente, vendedor, UF, rede e linha não se aplicam (a meta é por indústria).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Média diária linear subestima: as vendas se concentram no fim do mês; por isso a referência é a fração histórica, não meta ÷ dias.",
+      "O gráfico só soma as indústrias com cadastro ativo que têm meta: o 'realizado acumulado' pode ser menor que o cartão 'Vendas no mês', que soma todas as indústrias.",
+      "Mês com poucos dias de histórico no perfil: faixa larga, pouca informação."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:847-934",
+      "src/iris/rotinas/projecao.serie.ts:31-50",
+      "src/iris/rotinas/projecao.ts:49-63",
+      "src/iris/rotinas/aplicacao.ts:63-80",
+      "src/iris/rotinas/montar.ts:588-596",
+      "src/iris/rotinas/aplicacao.ts:80-92"
+    ],
+    "pendencias": [
+      "Verificado no código atual (montar.ts:588-596 e aplicacao.ts:80-92, 28/10): a meta da aba Hoje é fixa no mês aberto, ignora ano/meses do filtro e só aceita a indústria. Isso foi corrigido por outro agente durante esta revisão; se a correção for revertida, o texto deve voltar a 'segue o ano e os meses do filtro, como a aba Metas'."
+    ]
+  },
+  {
+    "id": "hoje.quem_parou_de_comprar",
+    "aba": "hoje",
+    "tipo": "lista_acao",
+    "titulo": "Quem parou de comprar",
+    "oQueMostra": "Os clientes com cadastro ativo que costumavam comprar e estão há {DIAS_SEM_COMPRAR} dias ou mais sem pedido, dos que mais compraram para os que menos compraram, com botões para ligar ou chamar no WhatsApp.",
+    "comoLer": [
+      "Cabeçalho: total de clientes na lista e o histórico somado dos últimos {MESES_DO_HISTORICO_SEM_COMPRAR} meses.",
+      "A lista mostra os 15 de maior valor; o total considera todos.",
+      "Botões Ligar / WhatsApp só ficam ativos se o cliente tem telefone válido; a mensagem do WhatsApp já vem pronta."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente",
+        "significado": "Nome reduzido do cliente."
+      },
+      {
+        "nome": "Última compra",
+        "significado": "Data do pedido de venda mais recente do cliente, considerando só indústrias com cadastro ativo."
+      },
+      {
+        "nome": "Sem comprar",
+        "significado": "Dias corridos entre a última compra e 'dados até'."
+      },
+      {
+        "nome": "Valor 12m",
+        "significado": "Soma do que o cliente comprou das indústrias com cadastro ativo, do dia 1 do mês 11 meses atrás até 'dados até' (histórico, não estimativa)."
+      },
+      {
+        "nome": "Ações",
+        "significado": "Copiar nome; Ligar usa o telefone 1 do cadastro; WhatsApp usa o telefone 3 (sem troca de um pelo outro)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Só clientes com cadastro ativo. Só conta venda de indústrias com cadastro ativo (a última compra e o Valor 12m ignoram as inativas). Entra quem tem última compra há {DIAS_SEM_COMPRAR} dias ou mais, na janela do dia 1 do mês 11 meses atrás até 'dados até'.",
+      "Janela fixa: ano/mês do filtro global não mudam a lista; indústria, cliente, vendedor, UF, rede e linha valem."
+    ],
+    "cuidados": [
+      "Cliente que só comprou há mais de 12 meses não aparece (fora da janela).",
+      "A aba Hoje avisa cedo (clientes sem comprar há {DIAS_SEM_COMPRAR}+ dias); a Equipe só chama de inativo depois de {DIAS_PARA_INATIVO} dias. Um cliente com 120 dias aparece em 'Quem parou de comprar' e ainda conta como ativo na Equipe.",
+      "Telefone indisponível neste ambiente desliga os botões (o aviso diz).",
+      "Compra de indústria inativa não conta aqui; com uma indústria no filtro, é a última compra dela.",
+      "Os '12 meses' também diferem: na Hoje vão do dia 1 do mês 11 meses atrás até 'dados até'; na Equipe são os últimos 365 dias corridos."
+    ],
+    "origem": [
+      "src/iris/rotinas/hoje.consultas.ts:49-82",
+      "src/iris/rotinas/montar.ts:936-982",
+      "src/iris/rotinas/contato.ts:1-61",
+      "src/iris/rotinas/narrativas.ts:45-46",
+      "src/iris/canvas/widgets/ClientesSemComprarView.tsx:44-75",
+      "dados/prova-vw-vendas/corpo_view.sql:8,11,16,45,63 (cópia salva do corpo da view, projeto RepOne v2: data = ped_data, cliente = nome reduzido, UF = cli_uf, valor = ite_totliquido, vendas = situação P e F)"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.faturamento_12m",
+    "aba": "visao_geral",
+    "tipo": "kpi",
+    "titulo": "Faturamento — 12 meses",
+    "oQueMostra": "Quanto você faturou nos últimos {MESES_DA_ROTINA} meses e se isso está acima ou abaixo do ano anterior.",
+    "comoLer": [
+      "Número grande = faturamento da janela de {MESES_DA_ROTINA} meses (inclui o mês aberto inteiro).",
+      "Percentual = variação do realizado contra os mesmos dias do ano anterior (não contra o ano cheio).",
+      "Hoje este KPI não tem cor de faixa: a faixa de variação está suspensa até haver 24 meses de histórico consistente (previsto para meados de 2027)."
+    ],
+    "colunas": [
+      {
+        "nome": "Valor",
+        "significado": "Faturamento dos {MESES_DA_ROTINA} meses-calendário até o mês de 'dados até'; pedido com data futura conta no mês em que cai."
+      },
+      {
+        "nome": "Variação",
+        "significado": "(realizado − base) ÷ base, comparando o realizado até 'dados até' com os mesmos dias do ano anterior."
+      },
+      {
+        "nome": "Realizado × base",
+        "significado": "Os dois valores da comparação aparecem na linha de apoio."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "@@REGRA_VALOR@@",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "As datas das janelas são as datas do pedido."
+    ],
+    "cuidados": [
+      "O valor grande (janela de meses) e a variação (realizado) usam recortes diferentes: pedido futuro está no valor e fora da variação.",
+      "Com filtro de período o rótulo vira o período escolhido e a variação passa a ser contra o período base.",
+      "Sem faixa de cor por decisão registrada (revisar em 30/06/2027)."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1093-1106",
+      "src/iris/rotinas/montar.ts:170-191",
+      "src/iris/rotinas/faixas.ts:165-176",
+      "src/iris/rotinas/periodo.ts:70-107",
+      "src/iris/rotinas/periodo.ts:111-115",
+      "dados/prova-vw-vendas/corpo_view.sql:8,11,16,45,63 (cópia salva do corpo da view, projeto RepOne v2: data = ped_data, cliente = nome reduzido, UF = cli_uf, valor = ite_totliquido, vendas = situação P e F)"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.faturamento_28_dias",
+    "aba": "visao_geral",
+    "tipo": "kpi",
+    "titulo": "Faturamento — últimos 28 dias",
+    "oQueMostra": "Quanto você faturou nas últimas 4 semanas e como isso se compara às mesmas 4 semanas do ano anterior.",
+    "comoLer": [
+      "Número grande = faturamento dos {DIAS_DO_CURTO_PRAZO} dias até 'dados até'.",
+      "Percentual = variação contra os mesmos {DIAS_DO_CURTO_PRAZO} dias (datas) do ano anterior.",
+      "Linha de apoio traz as duas datas e os dois valores."
+    ],
+    "colunas": [
+      {
+        "nome": "Valor",
+        "significado": "Soma das vendas dos últimos {DIAS_DO_CURTO_PRAZO} dias corridos até 'dados até'."
+      },
+      {
+        "nome": "Variação",
+        "significado": "(últimos 28 dias − mesmos 28 dias do ano anterior) ÷ os do ano anterior."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "@@REGRA_VALOR@@",
+      "Realizado = os {DIAS_DO_CURTO_PRAZO} dias corridos até 'dados até'. Base = as mesmas datas um ano antes (termina no mesmo dia e mês, um ano atrás). Variação = (realizado − base) ÷ base × 100; base zero: '—'.",
+      "Janela fixa: ano/mês do filtro global não mudam este cartão; as dimensões (indústria, cliente…) valem."
+    ],
+    "cuidados": [
+      "Janela curta oscila: uma semana forte ou fraca muda bastante o percentual.",
+      "Não inclui pedido com data futura."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1107-1127",
+      "src/iris/rotinas/periodo.ts:80-92"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.clientes_12m",
+    "aba": "visao_geral",
+    "tipo": "kpi",
+    "titulo": "Clientes que compraram — 12 meses",
+    "oQueMostra": "Quantos clientes diferentes compraram em {MESES_DA_ROTINA} meses e se esse número cresceu ou caiu.",
+    "comoLer": [
+      "Número grande = clientes distintos na janela de meses.",
+      "Percentual = variação do realizado contra os mesmos dias do ano anterior.",
+      "Sem faixa de cor: número de clientes não tem 'bom' ou 'ruim' por si."
+    ],
+    "colunas": [
+      {
+        "nome": "Valor",
+        "significado": "Clientes distintos com pelo menos um pedido de venda na janela de {MESES_DA_ROTINA} meses (todos, ativos ou não)."
+      },
+      {
+        "nome": "No realizado × base",
+        "significado": "Clientes distintos no realizado até 'dados até' e nos mesmos dias do ano anterior; a variação sai dessa comparação."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Cliente é contado uma vez, mesmo comprando de várias indústrias.",
+      "Mais clientes com menos compra por cliente pode ser pior; olhe junto com faturamento e ticket."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1128-1140",
+      "src/iris/rotinas/consultas.ts:95-115",
+      "src/iris/rotinas/faixas.ts:182-193"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.pedidos_ticket",
+    "aba": "visao_geral",
+    "tipo": "kpis",
+    "titulo": "Pedidos e ticket médio — 12 meses",
+    "oQueMostra": "Quantos pedidos você fez e o valor médio de cada um, com a variação de cada indicador.",
+    "comoLer": [
+      "Dois números lado a lado: Pedidos e Ticket médio.",
+      "O percentual ao lado é a variação do realizado contra os mesmos dias do ano anterior.",
+      "Verde = subiu, vermelho = caiu (queda/alta real; variação que arredonda a 0,0% fica cinza)."
+    ],
+    "colunas": [
+      {
+        "nome": "Pedidos",
+        "significado": "Pedidos de venda distintos na janela de meses; pedido = (indústria, número)."
+      },
+      {
+        "nome": "Ticket médio",
+        "significado": "Faturamento ÷ pedidos distintos da janela."
+      },
+      {
+        "nome": "Variações",
+        "significado": "Pedidos: realizado × base. Ticket: ticket do realizado × ticket da base."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "@@REGRA_VALOR@@",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "O ticket é calculado nos mesmos recortes (janela de meses para o valor; realizado e base para a variação)."
+    ],
+    "cuidados": [
+      "Cor verde/vermelha aqui só indica alta/queda real do indicador; não é faixa de meta.",
+      "Ticket sem pedidos na base: sem variação."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1141-1184",
+      "src/iris/rotinas/montar.ts:165-168",
+      "src/iris/chart/catalog.ts:294-300"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.meta_do_ano",
+    "aba": "visao_geral",
+    "tipo": "kpi",
+    "titulo": "Atingimento da meta do ano",
+    "oQueMostra": "Quanto da meta do ano já foi atingida, contando só os meses fechados.",
+    "comoLer": [
+      "Número grande = % atingido (realizado ÷ meta dos meses fechados).",
+      "Cor: verde a partir de {META_VERDE_PCT}%; âmbar entre {META_VERMELHO_PCT}% e menos de {META_VERDE_PCT}%; vermelho abaixo de {META_VERMELHO_PCT}%.",
+      "'No ritmo atual' = estimativa de quanto da meta do ano você terminaria mantendo esse ritmo."
+    ],
+    "colunas": [
+      {
+        "nome": "% atingido",
+        "significado": "Realizado dos meses fechados ÷ meta desses meses × 100, indústrias ativas com meta."
+      },
+      {
+        "nome": "Realizado de meta",
+        "significado": "Soma das vendas P e F das indústrias ativas que têm meta, nos meses fechados."
+      },
+      {
+        "nome": "No ritmo atual",
+        "significado": "Projeção do ano ÷ meta do ano: mantém o atingimento dos meses fechados e projeta o mês aberto pelo perfil dos meses anteriores (detalhe no cartão Projeção da meta)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Só meses FECHADOS contam no atingimento (o mês aberto fica de fora).",
+      "Segue o ano do filtro. Se você escolher meses, a meta passa a ser só a desses meses (o número muda) e a cor some. Só o filtro de indústria vale; cliente, vendedor, UF, rede e linha não se aplicam (e também tiram a cor).",
+      "Metas de indústria inativa ficam fora; vendido sem meta fica à parte (aba Metas)."
+    ],
+    "cuidados": [
+      "'No ritmo atual' é estimativa, não é realizado.",
+      "Os cortes da cor são fixos ({META_VERDE_PCT}% e {META_VERMELHO_PCT}%). Os 12 últimos fechamentos só servem para conferir se a faixa chega a acender; com histórico curto o aviso diz que é provisória."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1188-1219",
+      "src/iris/rotinas/montar.ts:1259-1277",
+      "src/iris/rotinas/faixas.ts:149-153",
+      "src/iris/rotinas/faixas.kpi.ts:28-43",
+      "src/iris/rotinas/calculos.ts:126-213"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.linha_mensal",
+    "aba": "visao_geral",
+    "tipo": "linha",
+    "titulo": "Faturamento mensal contra o ano anterior",
+    "oQueMostra": "O faturamento de cada mês dos últimos {MESES_DA_ROTINA} meses, com o mesmo mês do ano anterior por trás para comparar.",
+    "comoLer": [
+      "Linha cheia = faturamento do mês; tracejada cinza = o mesmo mês um ano antes.",
+      "O último mês aparece como 'Mês (até dd/mm)' quando está aberto: os dois lados vão só até esse dia.",
+      "Linha cheia acima da tracejada = mês melhor que o do ano anterior."
+    ],
+    "colunas": [
+      {
+        "nome": "Faturamento",
+        "significado": "Soma das vendas de cada mês-calendário."
+      },
+      {
+        "nome": "Mesmo mês do ano anterior",
+        "significado": "A mesma soma, um ano antes; no mês aberto, cortada no mesmo dia."
+      },
+      {
+        "nome": "Total do período",
+        "significado": "Soma exata dos meses exibidos, sem arredondar mês a mês."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "@@REGRA_VALOR@@",
+      "Período: os {MESES_DA_ROTINA} meses-calendário até o mês de 'dados até'.",
+      "No mês aberto, os dois lados (este ano e o ano anterior) vão do dia 1 ao dia de 'dados até'. Pedido com data futura fica fora deste gráfico.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos)."
+    ],
+    "cuidados": [
+      "Mês aberto parcial: não compare o último ponto com meses cheios.",
+      "O título conclui sozinho (ex.: variação do ano) só quando a base tem pedidos suficientes ({PEDIDOS_MINIMOS_NA_BASE}+); senão fica o título descritivo.",
+      "Com meses salteados no filtro mostra só os meses escolhidos."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1279-1366",
+      "src/iris/rotinas/consultas.ts:251-270",
+      "src/iris/rotinas/titulos.ts:1-30"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.clientes_top",
+    "aba": "visao_geral",
+    "tipo": "barras_horizontais",
+    "titulo": "Maiores clientes",
+    "oQueMostra": "Os 10 clientes que mais compraram no período.",
+    "comoLer": [
+      "Cada barra = faturamento do cliente na janela de meses; a % é a fatia do cliente no total.",
+      "Barra mais comprida = cliente mais importante.",
+      "Clique numa barra para filtrar a tela por esse cliente."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente",
+        "significado": "Nome reduzido do cliente (se não houver, a razão social)."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Soma das vendas do cliente no período."
+      },
+      {
+        "nome": "% do total",
+        "significado": "Faturamento do cliente ÷ faturamento de todos os clientes do período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra os 10 maiores; os demais ficam de fora do gráfico mas contam no total (a % de cada barra é sobre o total de todos).",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "Neste gráfico, o filtro da própria dimensão (ex.: indústria no gráfico de indústrias) não esconde os outros itens: ele mostra todos e destaca os escolhidos. Clicar numa barra liga/desliga o filtro.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Cliente com mais de um cadastro de mesmo nome não é clicável (o motivo aparece)."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1053-1058",
+      "src/iris/chart/run.ts:153-210",
+      "src/iris/chart/toWidget.ts:240-254",
+      "src/iris/chart/catalog.ts:258-300"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.industrias_participacao",
+    "aba": "visao_geral",
+    "tipo": "rosca",
+    "titulo": "Participação por indústria",
+    "oQueMostra": "Como as vendas se dividem entre as indústrias que você representa.",
+    "comoLer": [
+      "Cada fatia = uma indústria; o tamanho é a fatia no faturamento.",
+      "Aparecem as 7 maiores; todas as outras somadas viram a fatia cinza 'Outros'.",
+      "Clique numa fatia para filtrar por essa indústria ('Outros' não é clicável)."
+    ],
+    "colunas": [
+      {
+        "nome": "Indústria",
+        "significado": "Nome da indústria."
+      },
+      {
+        "nome": "Valor / %",
+        "significado": "Faturamento da indústria no período e a fatia sobre o total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Rosca mostra no máximo 8 pedaços: 7 indústrias + 'Outros'.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "Neste gráfico, o filtro da própria dimensão (ex.: indústria no gráfico de indústrias) não esconde os outros itens: ele mostra todos e destaca os escolhidos. Clicar numa barra liga/desliga o filtro.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Inclui indústrias inativas com venda no período."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1059-1064",
+      "src/iris/chart/run.ts:153-170",
+      "src/iris/chart/run.ts:196-206"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.uf",
+    "aba": "visao_geral",
+    "tipo": "barras_horizontais",
+    "titulo": "Faturamento por UF",
+    "oQueMostra": "Em quais estados estão as vendas.",
+    "comoLer": [
+      "Cada barra = UF; comprimento = faturamento; % = fatia do total.",
+      "Clique numa barra para filtrar por UF."
+    ],
+    "colunas": [
+      {
+        "nome": "UF",
+        "significado": "Estado do cadastro do cliente (UF do cliente, não da indústria)."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Soma das vendas dos clientes dessa UF no período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra os 10 maiores; os demais ficam de fora do gráfico mas contam no total (a % de cada barra é sobre o total de todos).",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "Neste gráfico, o filtro da própria dimensão (ex.: indústria no gráfico de indústrias) não esconde os outros itens: ele mostra todos e destaca os escolhidos. Clicar numa barra liga/desliga o filtro.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "'—' agrupa cliente sem UF cadastrada."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1065-1070",
+      "src/iris/chart/catalog.ts:227-233",
+      "dados/prova-vw-vendas/corpo_view.sql:8,11,16,45,63 (cópia salva do corpo da view, projeto RepOne v2: data = ped_data, cliente = nome reduzido, UF = cli_uf, valor = ite_totliquido, vendas = situação P e F)"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.produtos_top",
+    "aba": "visao_geral",
+    "tipo": "barras_horizontais",
+    "titulo": "Produtos mais vendidos",
+    "oQueMostra": "Os 10 produtos (SKUs) que mais faturaram.",
+    "comoLer": [
+      "Cada barra = um SKU, identificado por código + nome.",
+      "Comprimento = faturamento; % = fatia do total de todos os produtos."
+    ],
+    "colunas": [
+      {
+        "nome": "Produto",
+        "significado": "SKU = indústria + código do produto; o código vem primeiro porque o nome se repete."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Soma das vendas do SKU no período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra os 10 maiores; os demais ficam de fora do gráfico mas contam no total (a % de cada barra é sobre o total de todos).",
+      "O produto é identificado pelo par (indústria, código), nunca só pelo código.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Produtos com mesmo código em indústrias diferentes são produtos diferentes."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1071-1076",
+      "src/iris/chart/catalog.ts:179-190",
+      "CLAUDE.md (Identidade)"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.descoberta_N",
+    "aba": "visao_geral",
+    "tipo": "descoberta",
+    "titulo": "Descobertas (até 3 cartões)",
+    "oQueMostra": "De 1 a {CARTOES_MAXIMOS} achados que o BI encontrou sozinho nos seus números, dos mais importantes para os menos.",
+    "comoLer": [
+      "Cada cartão é um tipo de achado (comparação justa, quem explica a variação, dependência de clientes, largou marcas…); a explicação de cada um está nos cartões 'descoberta.*'.",
+      "Os achados mais fora do normal e com mais dinheiro envolvido vêm primeiro.",
+      "O título diz o que aconteceu; nunca diz o porquê."
+    ],
+    "colunas": [],
+    "medidas": [
+      "Só aparece achado forte o bastante: variação pequena, base com poucos pedidos ou valor pouco relevante não viram cartão. Sem achado suficiente, nenhum cartão aparece (melhor calar do que afirmar sobre amostra pequena).",
+      "Com meses salteados no filtro só rodam os achados de janela própria; os de comparação ficam de fora (o cartão 'Descobertas do período' explica)."
+    ],
+    "cuidados": [
+      "Achado é pista, não diagnóstico: o BI não explica causas.",
+      "Os achados de 'agir agora' leem {MESES_DA_SERIE_AGIR_AGORA} meses e só olham cliente e indústria com cadastro ativo."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1224-1239",
+      "src/iris/descobertas/curadoria.ts:1-50",
+      "src/iris/descobertas/pontuacao.ts:1-22",
+      "src/iris/descobertas/pisos.ts:27-29"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.descobertas_do_periodo",
+    "aba": "visao_geral",
+    "tipo": "aviso",
+    "titulo": "Descobertas do período (indisponível com meses salteados)",
+    "oQueMostra": "Um aviso: com meses não consecutivos no filtro, as descobertas que comparam períodos ficam de fora.",
+    "comoLer": [
+      "Não tem número: só explica por que o cartão está vazio.",
+      "Escolha meses seguidos (ou nenhum) para as descobertas de comparação voltarem."
+    ],
+    "colunas": [],
+    "medidas": [
+      "Comparar períodos exige série contínua de meses."
+    ],
+    "cuidados": [
+      "As descobertas de janela própria (encolhendo, largou, relógio) continuam aparecendo."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1227-1239",
+      "src/iris/rotinas/montar.ts:139"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "visao_geral.pedem_acao",
+    "aba": "visao_geral",
+    "tipo": "narrativas",
+    "titulo": "Pedem ação / Para observar",
+    "oQueMostra": "Uma faixa com frases curtas sobre o que você talvez não esteja vendo nos números: concentração de clientes, mês de pico e clientes parados.",
+    "comoLer": [
+      "O título é 'Pedem ação' quando alguma frase pede atenção; senão é 'Para observar'.",
+      "Cada frase vem de uma conta com número real; o ⓘ ('O que você talvez não esteja vendo') mostra de onde veio e qual período e filtros ela usou.",
+      "Se nada passa do piso, a faixa não aparece (o BI não escreve 'sem insights')."
+    ],
+    "colunas": [
+      {
+        "nome": "Frase",
+        "significado": "Uma constatação com números calculados do seu recorte (nunca uma causa)."
+      }
+    ],
+    "medidas": [
+      "Na Visão Geral: concentração de clientes, mês de pico e clientes ativos sem comprar. Em Indústrias: ticket, participação e concentração. Em Clientes: concentração e clientes sem comprar.",
+      "Cada frase respeita o filtro global, exceto 'clientes sem comprar' (janela fixa de {MESES_DO_HISTORICO_SEM_COMPRAR} meses)."
+    ],
+    "cuidados": [
+      "As frases de atenção vêm antes das informativas.",
+      "Veja o cartão de cada frase (narrativa.*) para as regras e pisos."
+    ],
+    "origem": [
+      "src/iris/canvas/components/PainelVisaoGeral.tsx:319-331",
+      "src/iris/rotinas/narrativas.ts:55-60",
+      "src/iris/rotinas/narrativas.montar.ts:42-130"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.participacao",
+    "aba": "industrias",
+    "tipo": "rosca",
+    "titulo": "Participação por indústria",
+    "oQueMostra": "A fatia de cada indústria no seu faturamento.",
+    "comoLer": [
+      "Fatias = indústrias; 7 maiores + 'Outros' (cinza).",
+      "Clique para filtrar a tela por indústria."
+    ],
+    "colunas": [
+      {
+        "nome": "Indústria",
+        "significado": "Nome da indústria."
+      },
+      {
+        "nome": "Valor / %",
+        "significado": "Faturamento no período e fatia do total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "Neste gráfico, o filtro da própria dimensão (ex.: indústria no gráfico de indústrias) não esconde os outros itens: ele mostra todos e destaca os escolhidos. Clicar numa barra liga/desliga o filtro.",
+      "Inclui indústrias inativas com venda no período (histórico de dinheiro não filtra ativos).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "O título conclui com as 3 maiores quando há dado; senão fica o descritivo."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1414-1419",
+      "src/iris/rotinas/montar.ts:1437-1438",
+      "src/iris/rotinas/montar.ts:1462-1469"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.ticket_medio",
+    "aba": "industrias",
+    "tipo": "barras_horizontais",
+    "titulo": "Ticket médio por indústria",
+    "oQueMostra": "Quanto vale, em média, cada pedido de cada indústria.",
+    "comoLer": [
+      "Barras = ticket médio das 10 indústrias de maior ticket médio.",
+      "Não tem % do total: ticket não se soma."
+    ],
+    "colunas": [
+      {
+        "nome": "Ticket médio",
+        "significado": "Faturamento da indústria ÷ pedidos distintos dela no período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Ordena pelo ticket (maior primeiro) e mostra as 10 indústrias de maior ticket médio.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Indústria com poucos pedidos tem ticket instável.",
+      "Ticket alto não é melhor por si: depende do mix.",
+      "O ranking mostra as 10 indústrias de maior ticket médio, não as de maior faturamento: uma indústria grande de ticket baixo pode não aparecer."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1420-1425",
+      "src/iris/chart/catalog.ts:294-300",
+      "src/iris/chart/run.ts:153-210"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.positivacao",
+    "aba": "industrias",
+    "tipo": "barras_horizontais",
+    "titulo": "Positivação: clientes por indústria",
+    "oQueMostra": "Quantos clientes diferentes compraram de cada indústria.",
+    "comoLer": [
+      "Barra = nº de clientes distintos que compraram dessa indústria no período.",
+      "A soma das barras pode passar do total de clientes: o mesmo cliente compra de várias indústrias."
+    ],
+    "colunas": [
+      {
+        "nome": "Clientes",
+        "significado": "Clientes distintos com pedido de venda da indústria no período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Sem % do total (contagem distinta não se soma).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Mais clientes não significa mais faturamento; compare com o ticket e com o faturamento."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1426-1431",
+      "src/iris/chart/catalog.ts:258-300"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.movimento",
+    "aba": "industrias",
+    "tipo": "mapa_de_variacao",
+    "titulo": "Ascensão e declínio por indústria",
+    "oQueMostra": "Quais indústrias estão crescendo e quais estão caindo contra o ano anterior, e se elas ganharam ou perderam espaço no seu faturamento.",
+    "comoLer": [
+      "Barra = variação % sobre os mesmos dias do ano anterior (verde sobe, vermelho cai forte, cinza oscila pouco).",
+      "Queda menor que {LIMIAR_DE_TOM_PCT}% fica cinza (sem alarme); a partir de {LIMIAR_DE_TOM_PCT}% fica vermelha.",
+      "Ao lado: participação atual × na base e a diferença em pontos percentuais: é quanto a indústria ganhou ou perdeu de fatia.",
+      "Com mais de 10 indústrias com base, mostra as {LADO_DO_RANKING} maiores altas e as {LADO_DO_RANKING} maiores quedas; com 10 ou menos, mostra todas. As sem base mostram só as {SEM_BASE_LISTADAS} maiores, no fim."
+    ],
+    "colunas": [
+      {
+        "nome": "Variação",
+        "significado": "(atual − base) ÷ base × 100, realizado × mesmos dias do ano anterior."
+      },
+      {
+        "nome": "Participação (atual)",
+        "significado": "Faturamento realizado da indústria ÷ total realizado de todas."
+      },
+      {
+        "nome": "Participação (base)",
+        "significado": "O mesmo, no período base."
+      },
+      {
+        "nome": "Mix (pontos percentuais)",
+        "significado": "Participação atual − participação na base, em pontos percentuais; soma zero entre as indústrias, por isso não é 'bom' nem 'ruim' (sem cor)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "Só tem variação a indústria com base: vendeu no período base e essa venda pesa pelo menos {CONTRIBUINTE_MINIMO_PCT}% do faturamento da base. Senão aparece 'sem base de comparação'.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Indústria sem base não ganha % inventado (nem +∞).",
+      "Indústria inativa aparece marcada '(inativa)'.",
+      "Mix soma zero: se uma ganha fatia, outra perde."
+    ],
+    "origem": [
+      "src/iris/rotinas/movimento.ts:1-12",
+      "src/iris/rotinas/movimento.ts:47-100",
+      "src/iris/rotinas/movimento.ts:100-130",
+      "src/iris/rotinas/montar.ts:1499-1532"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.ponte",
+    "aba": "industrias",
+    "tipo": "ponte",
+    "titulo": "Ponte da variação por indústria",
+    "oQueMostra": "De onde veio a diferença entre o seu faturamento de agora e o do ano anterior: quanto cada indústria acrescentou ou tirou.",
+    "comoLer": [
+      "Primeira barra = total da base (mesmos dias do ano anterior); última = total atual.",
+      "Barras do meio = quanto cada indústria somou (verde) ou tirou (vermelha/cinza).",
+      "Tira vermelha só se a queda é de {LIMIAR_DE_TOM_PCT}% ou mais da base da própria indústria; queda menor fica cinza.",
+      "A ponte sempre fecha: base + todas as diferenças = atual."
+    ],
+    "colunas": [
+      {
+        "nome": "Base",
+        "significado": "Faturamento dos mesmos dias do ano anterior."
+      },
+      {
+        "nome": "Indústria (delta)",
+        "significado": "Faturamento atual da indústria − faturamento dela na base, em R$."
+      },
+      {
+        "nome": "Outras (k indústrias)",
+        "significado": "Soma das indústrias que não ganharam barra própria (só as {INDUSTRIAS_NA_PONTE} maiores por tamanho da diferença têm)."
+      },
+      {
+        "nome": "Atual",
+        "significado": "Faturamento do realizado até 'dados até'."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Cada diferença = faturamento atual da indústria − faturamento dela nos mesmos dias do ano anterior (em R$, realizado até 'dados até').",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "A soma das partes fecha exatamente com o total.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Com UMA indústria filtrada a ponte não se aplica (uma só barra).",
+      "Indústria que entrou do zero aparece como 'nova no recorte'.",
+      "Quando a tabela de origem é cortada, 'Outras' é o restante dos totais e o cartão avisa."
+    ],
+    "origem": [
+      "src/iris/rotinas/ponte.ts:1-17",
+      "src/iris/rotinas/ponte.ts:78-140",
+      "src/iris/rotinas/montar.ts:1542-1597"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.evolucao_mensal",
+    "aba": "industrias",
+    "tipo": "barras_empilhadas",
+    "titulo": "Evolução mensal das maiores indústrias",
+    "oQueMostra": "Mês a mês, quanto cada uma das 5 maiores indústrias vendeu.",
+    "comoLer": [
+      "Cada barra = um mês; cada cor = uma das 5 maiores indústrias; a altura total = soma delas no mês.",
+      "Veja a cor que cresce ou encolhe ao longo dos meses."
+    ],
+    "colunas": [
+      {
+        "nome": "Mês",
+        "significado": "Mês-calendário do período."
+      },
+      {
+        "nome": "Cor (indústria)",
+        "significado": "Faturamento da indústria naquele mês."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "As 5 maiores são escolhidas pelo faturamento do período inteiro; as demais indústrias não aparecem aqui.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "A altura da barra NÃO é o faturamento total do mês (só as 5 maiores).",
+      "Mês aberto está parcial (e inclui pedido futuro)."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1383-1399",
+      "src/iris/chart/toWidget.ts:255-266"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.mix_por_grupo",
+    "aba": "industrias",
+    "tipo": "rosca",
+    "titulo": "Mix por grupo de produto da maior indústria",
+    "oQueMostra": "Como o faturamento da maior indústria se divide em grupos de produto.",
+    "comoLer": [
+      "Fatias = grupos de produto da indústria líder; 7 maiores + 'Outros'.",
+      "O nome da indústria está no título."
+    ],
+    "colunas": [
+      {
+        "nome": "Grupo de produto",
+        "significado": "Grupo do cadastro de produtos."
+      },
+      {
+        "nome": "Valor / %",
+        "significado": "Faturamento do grupo e fatia da indústria."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "A indústria é a maior do período, definida na hora.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Muda de indústria se a líder mudar com o filtro.",
+      "Cartão falta se não houver indústria com venda."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1386-1407"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.heatmap",
+    "aba": "industrias",
+    "tipo": "heatmap",
+    "titulo": "Vendas por indústria e mês",
+    "oQueMostra": "Um mapa de calor: em que meses cada indústria vendeu mais ou menos.",
+    "comoLer": [
+      "Linhas = indústrias ativas (as {INDUSTRIAS_NO_HEATMAP} maiores); colunas = meses.",
+      "Mais escuro = mais vendas daquela indústria naquele mês.",
+      "A escala é de cada linha: o maior mês da indústria é o mais escuro; não compare cores entre linhas.",
+      "Mês com * é mês ainda aberto (pode incluir pedido com data futura)."
+    ],
+    "colunas": [
+      {
+        "nome": "Linha",
+        "significado": "Indústria ativa."
+      },
+      {
+        "nome": "Coluna",
+        "significado": "Mês do período."
+      },
+      {
+        "nome": "Cor",
+        "significado": "Faturamento do mês dentro da escala daquela indústria."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Só indústrias ATIVAS (inativas ficam fora do mapa).",
+      "Com meses salteados mostra só os meses escolhidos.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Cores não comparam indústrias entre si, só os meses de cada uma.",
+      "Mostra as maiores {INDUSTRIAS_NO_HEATMAP}; as demais não aparecem (o cartão diz quantas)."
+    ],
+    "origem": [
+      "src/iris/rotinas/industrias.ts:38-80",
+      "src/iris/rotinas/industrias.consultas.ts:14-40",
+      "src/iris/rotinas/montar.ts:1600-1638"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.concentracao",
+    "aba": "industrias",
+    "tipo": "tabela",
+    "titulo": "Quanto de cada indústria vem dos maiores clientes",
+    "oQueMostra": "Quanto das vendas de cada indústria depende de poucos clientes.",
+    "comoLer": [
+      "Tabela das {INDUSTRIAS_NA_TABELA} maiores indústrias.",
+      "Em âmbar: indústria acima do piso de dependência.",
+      "Se nenhuma passa do piso, o cartão diz isso por escrito (não inventa alarme)."
+    ],
+    "colunas": [
+      {
+        "nome": "Maior cliente",
+        "significado": "Parte das vendas da indústria que vem do cliente que mais compra dela."
+      },
+      {
+        "nome": "3 maiores",
+        "significado": "Parte que vem dos 3 maiores clientes da indústria."
+      },
+      {
+        "nome": "Clientes",
+        "significado": "Quantos clientes diferentes compraram da indústria."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Piso de dependência: 3 maiores clientes ≥ {TOP3_NOTAVEL_PCT}% OU 5 maiores ≥ {TOP5_NOTAVEL_PCT}% das vendas da indústria.",
+      "Só entram indústrias ativas com pelo menos {CLIENTES_MINIMOS} clientes."
+    ],
+    "cuidados": [
+      "Indústrias com menos de {CLIENTES_MINIMOS} clientes ficam fora da conta (o cartão diz quantas).",
+      "Texto só diz quanto, nunca por quê."
+    ],
+    "origem": [
+      "src/iris/rotinas/industrias.ts:83-188",
+      "src/iris/rotinas/industrias.consultas.ts:42-62",
+      "src/iris/rotinas/montar.ts:1641-1672",
+      "src/iris/descobertas/pisos.ts:13-23"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "industrias.tabela",
+    "aba": "industrias",
+    "tipo": "tabela",
+    "titulo": "Indústrias: faturamento, variação e participação",
+    "oQueMostra": "Todas as indústrias com o que venderam agora, o que venderam nos mesmos dias do ano anterior, a variação e a fatia de cada uma.",
+    "comoLer": [
+      "Ordenada por faturamento atual (maior primeiro), até 60 linhas.",
+      "Variação verde = alta; vermelha = queda; cinza = variação que arredonda a 0,0%.",
+      "Linha TOTAL no rodapé."
+    ],
+    "colunas": [
+      {
+        "nome": "Indústria",
+        "significado": "Nome; '(inativa)' quando a indústria está inativa."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Realizado: do início do período até 'dados até'."
+      },
+      {
+        "nome": "Mesmos dias do ano anterior",
+        "significado": "Faturamento no mesmo intervalo de datas, um ano antes."
+      },
+      {
+        "nome": "Variação",
+        "significado": "(Faturamento − base) ÷ base × 100; '—' quando a base é zero."
+      },
+      {
+        "nome": "Participação",
+        "significado": "Faturamento da indústria ÷ faturamento total das indústrias da tabela (todas, não só as 60 linhas)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "Aqui o 'Faturamento' é o REALIZADO até 'dados até', diferente da rosca (janela de meses com mês aberto inteiro).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Rosca e tabela podem diferir: a rosca inclui o mês aberto inteiro e pedido com data futura.",
+      "Inclui indústria inativa com venda."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:414-462",
+      "src/iris/rotinas/montar.ts:1439-1461",
+      "src/iris/rotinas/consultas.ts:206-249"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "clientes.ranking",
+    "aba": "clientes",
+    "tipo": "barras_horizontais",
+    "titulo": "Ranking de clientes",
+    "oQueMostra": "Os 10 clientes que mais compraram.",
+    "comoLer": [
+      "Barra = faturamento; % = fatia do total de todos os clientes.",
+      "Clique numa barra para filtrar por cliente.",
+      "O título conclui com os 5 maiores quando há dado."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente",
+        "significado": "Nome do cliente."
+      },
+      {
+        "nome": "Faturamento / %",
+        "significado": "Soma no período e fatia do total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra os 10 maiores; os demais ficam de fora do gráfico mas contam no total (a % de cada barra é sobre o total de todos).",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "Neste gráfico, o filtro da própria dimensão (ex.: indústria no gráfico de indústrias) não esconde os outros itens: ele mostra todos e destaca os escolhidos. Clicar numa barra liga/desliga o filtro.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Rede de lojas aparece cliente a cliente aqui (a rede só é a unidade nas descobertas de 'agir agora')."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1683-1688",
+      "src/iris/rotinas/montar.ts:1707-1714"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "clientes.pareto",
+    "aba": "clientes",
+    "tipo": "pareto",
+    "titulo": "Pareto de clientes",
+    "oQueMostra": "Quantos clientes respondem pela maior parte do seu faturamento (curva ABC).",
+    "comoLer": [
+      "Barras = os 30 maiores clientes (do maior para o menor); linha = % acumulado do faturamento total.",
+      "Cor/letra da classe: A até {CORTE_ABC_A}% acumulado, B até {CORTE_ABC_B}%, C o resto.",
+      "A classe de um cliente é decidida pelo acumulado ANTES dele: o cliente que cruza o limite fica na classe de cima."
+    ],
+    "colunas": [
+      {
+        "nome": "Valor",
+        "significado": "Faturamento do cliente."
+      },
+      {
+        "nome": "Acumulado (cum)",
+        "significado": "Soma do cliente e de todos os maiores ÷ faturamento total do período."
+      },
+      {
+        "nome": "Classe",
+        "significado": "A, B ou C pela regra acima."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "O % acumulado usa o total de TODOS os clientes, mesmo mostrando só 30.",
+      "Corte oficial da casa: 80/95.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Só os 30 maiores são desenhados; a tabela de classes completa está na aba Curva ABC."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1689-1695",
+      "src/iris/chart/toWidget.ts:276-300",
+      "src/iris/rotinas/calculos.ts:8-16"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "clientes.por_uf",
+    "aba": "clientes",
+    "tipo": "barras_horizontais",
+    "titulo": "Clientes por UF",
+    "oQueMostra": "Quantos clientes diferentes compraram em cada estado.",
+    "comoLer": [
+      "Barra = nº de clientes distintos da UF; sem % do total (contagem distinta)."
+    ],
+    "colunas": [
+      {
+        "nome": "UF",
+        "significado": "Estado do cadastro do cliente (UF do cliente, não da indústria)."
+      },
+      {
+        "nome": "Clientes",
+        "significado": "Clientes distintos com venda no período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra as 10 UFs com mais clientes.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Mais clientes não é mais faturamento."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1696-1700",
+      "dados/prova-vw-vendas/corpo_view.sql:8,11,16,45,63 (cópia salva do corpo da view, projeto RepOne v2: data = ped_data, cliente = nome reduzido, UF = cli_uf, valor = ite_totliquido, vendas = situação P e F)"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "clientes.encolhendo_em_silencio",
+    "aba": "clientes",
+    "tipo": "descoberta",
+    "titulo": "Encolhendo em silêncio",
+    "oQueMostra": "Clientes (ou redes) que ainda compram, mas num ritmo mensal bem menor que o habitual — o tipo de queda que nenhum alerta de inatividade pega.",
+    "comoLer": [
+      "Tabela dos {LINHAS_ENCOLHENDO} maiores casos.",
+      "Leia 'Base' contra 'Últimos {JANELA_RECENTE_DIAS} dias': a queda é a diferença entre os dois ritmos mensais.",
+      "'Em risco' é um piso de estimativa, não previsão."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente",
+        "significado": "Cliente ou rede (várias lojas do mesmo grupo contam como um só comprador)."
+      },
+      {
+        "nome": "Base (R$/mês)",
+        "significado": "Ritmo mensal médio, da 1ª compra da série até {JANELA_RECENTE_DIAS} dias atrás (mês = 30 dias)."
+      },
+      {
+        "nome": "Últimos {JANELA_RECENTE_DIAS} dias (R$/mês)",
+        "significado": "Ritmo mensal dos últimos {JANELA_RECENTE_DIAS} dias."
+      },
+      {
+        "nome": "Queda",
+        "significado": "1 − (ritmo recente ÷ ritmo da base)."
+      },
+      {
+        "nome": "Última compra",
+        "significado": "Data e há quantos dias."
+      },
+      {
+        "nome": "Em risco (R$/ano, piso)",
+        "significado": "Queda mensal em R$ × 12."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Entra quem ainda comprou nos últimos {AINDA_COMPRA_DIAS} dias e tem queda de {QUEDA_MINIMA_DO_RITMO_PCT}% ou mais no ritmo mensal.",
+      "Base precisa de pelo menos {MESES_ATIVOS_NA_BASE} meses com compra e {DIAS_DE_COMPRA_NA_BASE} dias de compra.",
+      "Lê {MESES_DA_SERIE_AGIR_AGORA} meses até 'dados até'; só cliente e indústria ativos.",
+      "Janela própria: ano/mês do filtro não mudam; indústria, cliente, UF, vendedor valem.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Quem não passa nos cortes simplesmente não aparece (o BI não diz 'não está encolhendo').",
+      "Risco anual é estimativa mínima."
+    ],
+    "origem": [
+      "src/iris/descobertas/lente-encolhendo.ts:1-12",
+      "src/iris/descobertas/lente-encolhendo.ts:100-135",
+      "src/iris/descobertas/pisos.ts:46-66",
+      "src/iris/rotinas/montar.ts:380-401",
+      "src/iris/rotinas/montar.ts:1676-1720"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "clientes.relogio_de_recompra",
+    "aba": "clientes",
+    "tipo": "descoberta",
+    "titulo": "Relógio de recompra",
+    "oQueMostra": "Clientes que costumam comprar de uma indústria num ritmo regular e já passaram da hora de comprar de novo.",
+    "comoLer": [
+      "Tabela dos {LINHAS_RELOGIO} casos mais urgentes.",
+      "'Razão' = dias sem comprar ÷ ciclo habitual: 2,0 significa o dobro do tempo normal.",
+      "A ordem combina a razão com o valor dos últimos 12 meses."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente",
+        "significado": "Cliente ou rede (várias lojas do mesmo grupo contam como um só comprador)."
+      },
+      {
+        "nome": "Indústria",
+        "significado": "A indústria cujo ciclo está vencido."
+      },
+      {
+        "nome": "Ciclo (dias)",
+        "significado": "Mediana dos intervalos entre compras dessa dupla."
+      },
+      {
+        "nome": "Dias sem",
+        "significado": "Dias desde a última compra até 'dados até'."
+      },
+      {
+        "nome": "Razão",
+        "significado": "Dias sem ÷ ciclo."
+      },
+      {
+        "nome": "R$ em 12 meses",
+        "significado": "Quanto essa dupla comprou nos últimos 12 meses."
+      }
+    ],
+    "medidas": [
+      "Ciclo só é medido com pelo menos {RECOMPRAS_MINIMAS} recompras e compras em intervalos parecidos.",
+      "Vencida = dias sem de {RAZAO_MINIMA_DO_RELOGIO}× o ciclo, até onde começa a análise 'largou marcas' (máx. entre {SILENCIO_MINIMO_DIAS} dias e {SILENCIO_EM_CICLOS} ciclos).",
+      "Só cliente e indústria ativos; janela própria de {MESES_DA_SERIE_AGIR_AGORA} meses.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "É exposição (o que está em jogo), não perda confirmada.",
+      "Cliente de compra irregular não aparece: não há relógio a medir."
+    ],
+    "origem": [
+      "src/iris/descobertas/lente-relogio.ts:1-9",
+      "src/iris/descobertas/lente-relogio.ts:105-120",
+      "src/iris/descobertas/pisos.ts:80-86"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "curva_abc.cliente",
+    "aba": "curva_abc",
+    "tipo": "pareto",
+    "titulo": "Curva ABC de clientes",
+    "oQueMostra": "Divide seus clientes em A, B e C pelo quanto cada um representa do faturamento.",
+    "comoLer": [
+      "Gráfico: os 30 maiores clientes com a linha de % acumulado.",
+      "Tabela de classes: quantos clientes há em cada classe e quanto do faturamento ela soma.",
+      "Classe A = poucos clientes que juntos chegam a {CORTE_ABC_A}% do faturamento."
+    ],
+    "colunas": [
+      {
+        "nome": "Classe",
+        "significado": "A, B ou C."
+      },
+      {
+        "nome": "Clientes",
+        "significado": "Quantos clientes estão na classe."
+      },
+      {
+        "nome": "% dos clientes",
+        "significado": "Clientes da classe ÷ total de clientes."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Soma do faturamento da classe."
+      },
+      {
+        "nome": "% do faturamento",
+        "significado": "Faturamento da classe ÷ faturamento total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "A = acumulado antes do item < {CORTE_ABC_A}%; B = < {CORTE_ABC_B}%; C = o resto. O item que cruza o limite fica na classe de cima.",
+      "Desempate pelo nome. A classificação cobre TODOS os clientes; o gráfico mostra só os 30 maiores.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Classe é do período atual: um cliente muda de classe de um período para outro."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1762-1821",
+      "src/iris/rotinas/calculos.ts:8-16",
+      "src/iris/rotinas/calculos.ts:47-72"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "curva_abc.produto",
+    "aba": "curva_abc",
+    "tipo": "pareto",
+    "titulo": "Curva ABC de produtos (SKU = indústria + código)",
+    "oQueMostra": "Divide seus produtos em A, B e C pelo quanto cada um representa do faturamento.",
+    "comoLer": [
+      "Igual à curva de clientes, mas a unidade é o SKU (indústria + código).",
+      "Tabela de classes: nº de SKUs, % dos SKUs, faturamento e % do faturamento."
+    ],
+    "colunas": [
+      {
+        "nome": "Classe",
+        "significado": "A, B ou C."
+      },
+      {
+        "nome": "SKUs",
+        "significado": "Quantos produtos estão na classe."
+      },
+      {
+        "nome": "% dos SKUs",
+        "significado": "SKUs da classe ÷ total."
+      },
+      {
+        "nome": "Faturamento / %",
+        "significado": "Soma e fatia do total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mesmo corte {CORTE_ABC_A}/{CORTE_ABC_B}; produto = (indústria, código).",
+      "@@REGRA_VALOR@@",
+      "@@REGRA_QUANTIDADE@@"
+    ],
+    "cuidados": [
+      "O gráfico mostra só os 30 maiores SKUs; a tabela cobre todos."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1733-1737",
+      "src/iris/rotinas/montar.ts:1765-1816"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "curva_abc.industria",
+    "aba": "curva_abc",
+    "tipo": "pareto",
+    "titulo": "Curva ABC de indústrias",
+    "oQueMostra": "Divide suas indústrias em A, B e C pelo faturamento.",
+    "comoLer": [
+      "Igual às anteriores, com a indústria como unidade."
+    ],
+    "colunas": [
+      {
+        "nome": "Classe",
+        "significado": "A, B ou C."
+      },
+      {
+        "nome": "Indústrias",
+        "significado": "Quantas estão na classe."
+      },
+      {
+        "nome": "% das indústrias",
+        "significado": "Indústrias da classe ÷ total."
+      },
+      {
+        "nome": "Faturamento / %",
+        "significado": "Soma e fatia do total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mesmo corte {CORTE_ABC_A}/{CORTE_ABC_B}.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Com poucas indústrias, a classe A pode ter só 1 ou 2."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1733-1737",
+      "src/iris/rotinas/montar.ts:1765-1816"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "curva_abc.penetracao",
+    "aba": "curva_abc",
+    "tipo": "matriz",
+    "titulo": "Penetração dos clientes na curva ABC",
+    "oQueMostra": "Dos itens mais vendidos de cada indústria, quantos cada cliente realmente compra — mostra onde há espaço para vender mais ao mesmo cliente.",
+    "comoLer": [
+      "Linhas = os {TOP_CLIENTES_PENETRACAO} maiores clientes por faturamento, mais a linha 'Carteira' (total).",
+      "Colunas A e B: 'comprou X de Y (Z%)' + barra: Y = itens A (ou B) das indústrias que o cliente já compra; X = quantos ele comprou.",
+      "'Não compra A/B' = quantos desses itens ele não leva.",
+      "Clique numa linha para ver a lista dos itens que ele não compra."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente",
+        "significado": "Cliente ativo; clique abre os itens que ele não leva."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Quanto o cliente comprou no recorte das indústrias ativas."
+      },
+      {
+        "nome": "A (maior venda)",
+        "significado": "Itens de classe A comprados ÷ itens de classe A das indústrias que ele compra."
+      },
+      {
+        "nome": "B",
+        "significado": "Idem para a classe B."
+      },
+      {
+        "nome": "Não compra A/B",
+        "significado": "(Universo − comprados) somando A e B."
+      },
+      {
+        "nome": "Carteira (média/mediana)",
+        "significado": "% da carteira = soma dos comprados ÷ soma dos universos; mostra também média e mediana das % dos clientes."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "A curva é feita DENTRO de cada indústria ativa, por SKU (indústria, código): A até {CORTE_ABC_A}% acumulado da indústria, B até {CORTE_ABC_B}%; classe C não entra.",
+      "'Comprou' = comprou no mesmo período da curva (soma do cliente × SKU maior que zero).",
+      "Período e indústria do filtro restringem a curva; cliente, rede, UF, vendedor e linha recortam só as linhas, nunca a curva.",
+      "Só clientes ativos; indústrias ativas.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Sem meses salteados: a curva exige período contínuo.",
+      "O universo depende das indústrias que o cliente já comprou: não sugere indústrias novas."
+    ],
+    "origem": [
+      "src/iris/rotinas/consultas.ts:359-406",
+      "src/iris/rotinas/penetracao.ts:1-6",
+      "src/iris/rotinas/penetracao.ts:86-165",
+      "src/iris/rotinas/penetracao.tipos.ts:1-60",
+      "src/iris/canvas/penetracao/CartoesDePenetracao.tsx:111-265"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "curva_abc.nao_compra",
+    "aba": "curva_abc",
+    "tipo": "tabela",
+    "titulo": "Itens A e B que o cliente não leva",
+    "oQueMostra": "A lista de itens A e B das indústrias que um cliente compra e que ele não levou no período.",
+    "comoLer": [
+      "Escolha um cliente no cartão de penetração para abrir a lista.",
+      "Ordem: do item de maior valor na curva da indústria para o menor.",
+      "Botão 'Mostrar mais' abre mais itens; há botão de exportação CSV."
+    ],
+    "colunas": [
+      {
+        "nome": "Código",
+        "significado": "Código do produto na indústria."
+      },
+      {
+        "nome": "Item (descrição · indústria)",
+        "significado": "Nome do produto e a indústria."
+      },
+      {
+        "nome": "Classe",
+        "significado": "A ou B na curva da indústria."
+      },
+      {
+        "nome": "Valor na curva",
+        "significado": "Soma vendida do item (todos os clientes) no período."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "A curva é a da indústria inteira; 'não leva' = não comprou o item no mesmo período.",
+      "Lista limitada a {LIMITE_NAO_COMPRA} itens de maior valor (o cartão avisa quando corta)."
+    ],
+    "cuidados": [
+      "'Não leva' não é necessariamente oportunidade: o cliente pode não precisar do item."
+    ],
+    "origem": [
+      "src/iris/rotinas/consultas.ts:408-441",
+      "src/iris/rotinas/penetracao.tipos.ts:60-80",
+      "src/iris/canvas/penetracao/CartoesDePenetracao.tsx:395-520"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "produtos.top_skus",
+    "aba": "produtos",
+    "tipo": "barras_horizontais",
+    "titulo": "Maiores SKUs (indústria + código)",
+    "oQueMostra": "Os 10 produtos que mais faturaram.",
+    "comoLer": [
+      "Barra = faturamento do SKU; % = fatia do total; o rótulo traz código e nome."
+    ],
+    "colunas": [
+      {
+        "nome": "SKU",
+        "significado": "Par (indústria, código); o código vem antes do nome."
+      },
+      {
+        "nome": "Faturamento / %",
+        "significado": "Soma e fatia do total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra os 10 maiores; os demais ficam de fora do gráfico mas contam no total (a % de cada barra é sobre o total de todos).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "O mesmo código em indústrias diferentes são produtos diferentes."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1829-1834",
+      "src/iris/chart/catalog.ts:179-190"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "produtos.por_grupo",
+    "aba": "produtos",
+    "tipo": "barras_horizontais",
+    "titulo": "Faturamento por grupo de produto",
+    "oQueMostra": "Quais grupos de produto mais faturam.",
+    "comoLer": [
+      "Barra = faturamento do grupo; % = fatia do total."
+    ],
+    "colunas": [
+      {
+        "nome": "Grupo",
+        "significado": "Grupo do cadastro de produtos."
+      },
+      {
+        "nome": "Faturamento / %",
+        "significado": "Soma e fatia do total."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Mostra os 10 maiores; os demais ficam de fora do gráfico mas contam no total (a % de cada barra é sobre o total de todos).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Produto sem grupo aparece como '—'."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1835-1840"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "produtos.skus_por_mes",
+    "aba": "produtos",
+    "tipo": "linha",
+    "titulo": "SKUs distintos vendidos por mês",
+    "oQueMostra": "Quantos produtos diferentes foram vendidos em cada mês.",
+    "comoLer": [
+      "Linha = nº de SKUs distintos no mês.",
+      "Subir = você vende uma variedade maior."
+    ],
+    "colunas": [
+      {
+        "nome": "SKUs distintos",
+        "significado": "Contagem de pares (indústria, código) com venda no mês."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Contagem distinta: não se soma entre meses."
+    ],
+    "cuidados": [
+      "Mês aberto parcial tende a mostrar menos SKUs."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1841-1846",
+      "src/iris/chart/catalog.ts:258-300"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "produtos.tabela_top_20",
+    "aba": "produtos",
+    "tipo": "tabela",
+    "titulo": "Os 20 maiores SKUs, com variação",
+    "oQueMostra": "Os 20 produtos que mais faturaram, com o que venderam agora, os mesmos dias do ano anterior, a variação e a fatia.",
+    "comoLer": [
+      "Ordenada por faturamento atual.",
+      "Variação verde = alta; vermelha = queda.",
+      "Participação é sobre o total de TODOS os SKUs, não só os 20."
+    ],
+    "colunas": [
+      {
+        "nome": "Código",
+        "significado": "Código do produto."
+      },
+      {
+        "nome": "Produto",
+        "significado": "Nome."
+      },
+      {
+        "nome": "Indústria",
+        "significado": "Indústria do SKU."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Realizado até 'dados até'."
+      },
+      {
+        "nome": "Mesmos dias do ano anterior",
+        "significado": "Mesmo intervalo, um ano antes."
+      },
+      {
+        "nome": "Variação",
+        "significado": "(atual − base) ÷ base."
+      },
+      {
+        "nome": "Participação",
+        "significado": "Faturamento do SKU ÷ total de todos os SKUs."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "SKU lançado depois da base aparece sem variação (base zero)."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1850-1868",
+      "src/iris/rotinas/montar.ts:414-462"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "metas.por_mes",
+    "aba": "metas",
+    "tipo": "barras",
+    "titulo": "Meta × realizado por mês",
+    "oQueMostra": "Para cada mês do ano, a meta e o que foi vendido de fato.",
+    "comoLer": [
+      "Barra cinza = meta; barra azul = realizado.",
+      "O mês aberto vem marcado '(aberto)': ainda não terminou.",
+      "Meses futuros mostram a meta e realizado zero."
+    ],
+    "colunas": [
+      {
+        "nome": "Meta",
+        "significado": "Soma das metas do mês das indústrias ativas com meta."
+      },
+      {
+        "nome": "Realizado",
+        "significado": "Vendas P e F do mês das mesmas indústrias (mês inteiro, inclui pedido com data futura)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Só indústrias ativas que têm meta; vendido de indústria sem meta ou inativa fica à parte (cartão 'Vendido sem meta').",
+      "Segue o ano escolhido; só o filtro de indústria vale (e os meses, que escondem os outros).",
+      "O título conclui só com meses fechados.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Compare só meses fechados; o aberto está incompleto."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1906-1920",
+      "src/iris/rotinas/montar.ts:2026-2042",
+      "src/iris/rotinas/calculos.ts:126-213"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "metas.acumulado",
+    "aba": "metas",
+    "tipo": "linha",
+    "titulo": "Acumulado do ano",
+    "oQueMostra": "A soma das vendas e a soma das metas mês a mês durante o ano, com a projeção até dezembro.",
+    "comoLer": [
+      "Linha azul = realizado acumulado; tracejada cinza = meta acumulada; tracejada azul = projeção (estimativa).",
+      "Realizado acima da meta acumulada = à frente no ano."
+    ],
+    "colunas": [
+      {
+        "nome": "Realizado acumulado",
+        "significado": "Soma das vendas dos meses até o último mês com dado (inclui o aberto)."
+      },
+      {
+        "nome": "Meta acumulada",
+        "significado": "Soma das metas de janeiro até o mês."
+      },
+      {
+        "nome": "Projeção",
+        "significado": "Trajetória estimada: mês aberto projetado + meta dos meses restantes × atingimento dos meses fechados."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Mesma população do cartão de meta (indústrias ativas com meta).",
+      "A projeção some quando há meses selecionados no filtro.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "O trecho tracejado de projeção é estimativa, não é realizado."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1921-1950",
+      "src/iris/rotinas/projecao.ts:225-250"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "metas.projecao",
+    "aba": "metas",
+    "tipo": "kpis",
+    "titulo": "Projeção da meta",
+    "oQueMostra": "Uma estimativa de onde você termina o ano e o mês aberto, a partir do ritmo atual.",
+    "comoLer": [
+      "'Projeção do ano' e quanto ela é da meta do ano (cor: verde ≥ {META_VERDE_PCT}%, âmbar ≥ {META_VERMELHO_PCT}%, vermelho abaixo).",
+      "'Fechamento do mês aberto' com a faixa mínima–máxima, ou quanto falta por dia útil.",
+      "'Atingimento mantido' = o % dos meses fechados que a projeção supõe continuar."
+    ],
+    "colunas": [
+      {
+        "nome": "Projeção do ano",
+        "significado": "Realizado dos meses fechados + mês aberto (projetado) + Σ (meta dos meses restantes × atingimento dos meses fechados)."
+      },
+      {
+        "nome": "Mês aberto: fechamento",
+        "significado": "Realizado até o dia ÷ mediana da fração já vendida nesse dia nos {MESES_DE_PERFIL} meses fechados anteriores; faixa = menor e maior fração."
+      },
+      {
+        "nome": "Mês aberto: falta / por dia útil",
+        "significado": "Antes do dia {DIA_MINIMO_DA_PROJECAO} ou com perfil menor que {PERFIL_MINIMO} meses: só aritmética (meta − realizado ÷ dias úteis restantes, segunda a sexta, descontados os feriados nacionais)."
+      },
+      {
+        "nome": "Atingimento mantido",
+        "significado": "% atingido nos meses fechados, que se repete nos meses restantes."
+      }
+    ],
+    "medidas": [
+      "Projeção é ESTIMATIVA, não fato. A sazonalidade vem da meta mensal.",
+      "Só vale com ano inteiro (sem meses selecionados); só filtros de indústria e ano.",
+      "Ano já encerrado: nada a projetar.",
+      "Antes do dia {DIA_MINIMO_DA_PROJECAO} ou com menos de {PERFIL_MINIMO} meses de histórico, o mês aberto entra na projeção do ano como o maior valor entre o vendido até agora e (meta do mês × atingimento dos meses fechados).",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Média diária linear subestima (as vendas se concentram no fim do mês): por isso usa o perfil histórico.",
+      "Dias úteis são segunda a sexta, descontados os feriados nacionais (inclusive Carnaval, Sexta-feira Santa e Corpus Christi); feriado estadual e municipal conta como dia útil."
+    ],
+    "origem": [
+      "src/iris/rotinas/projecao.ts:1-12",
+      "src/iris/rotinas/projecao.ts:111-150",
+      "src/iris/rotinas/projecao.ts:173-221",
+      "src/iris/rotinas/montar.ts:2085-2190"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "metas.por_industria",
+    "aba": "metas",
+    "tipo": "tabela",
+    "titulo": "Meta × realizado por indústria ativa",
+    "oQueMostra": "Para cada indústria ativa com meta, quanto da meta dos meses fechados foi atingido.",
+    "comoLer": [
+      "% atingido: verde ≥ {META_VERDE_PCT}%, âmbar ≥ {META_VERMELHO_PCT}%, vermelho abaixo.",
+      "Ordenada pela meta do ano (maior primeiro)."
+    ],
+    "colunas": [
+      {
+        "nome": "Meta do ano",
+        "significado": "Soma das 12 metas mensais da indústria."
+      },
+      {
+        "nome": "Meta (meses fechados)",
+        "significado": "Soma das metas só dos meses fechados."
+      },
+      {
+        "nome": "Realizado",
+        "significado": "Vendas P e F da indústria nos meses fechados."
+      },
+      {
+        "nome": "% atingido",
+        "significado": "Realizado ÷ meta dos meses fechados × 100."
+      },
+      {
+        "nome": "Falta",
+        "significado": "Meta (fechados) − realizado; zero se já atingiu."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Só meses fechados e só indústrias ativas com meta; indústria inativa fica fora.",
+      "Só o filtro de indústria vale.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Meta zerada não gera % (aparece '—')."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1951-1985",
+      "src/iris/rotinas/calculos.ts:126-213"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "metas.sem_meta",
+    "aba": "metas",
+    "tipo": "tabela",
+    "titulo": "Vendido sem meta",
+    "oQueMostra": "O que foi vendido por indústrias que não têm meta no ano ou que estão inativas — fora da conta do atingimento.",
+    "comoLer": [
+      "Cada linha = uma indústria e quanto vendeu no ano inteiro (mês aberto inteiro, inclusive pedido com data futura).",
+      "'Situação' diz se é ativa sem meta ou inativa."
+    ],
+    "colunas": [
+      {
+        "nome": "Indústria",
+        "significado": "Nome."
+      },
+      {
+        "nome": "Situação",
+        "significado": "'ativa, sem meta no ano' ou 'inativa'."
+      },
+      {
+        "nome": "Vendido no ano",
+        "significado": "Soma P e F do ano inteiro: mês aberto incluído, inclusive pedido com data futura."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Fica FORA do atingimento e é mostrado à parte para fechar o total.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Lista vazia = toda venda do ano está coberta por metas."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:1986-1999",
+      "src/iris/rotinas/montar.ts:2067-2079"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "equipe.pct_inativos",
+    "aba": "equipe",
+    "tipo": "kpi",
+    "titulo": "Clientes inativos",
+    "oQueMostra": "Que parte dos seus clientes está há mais de {DIAS_PARA_INATIVO} dias sem comprar.",
+    "comoLer": [
+      "Número grande = % de inativos sobre a base inteira (ativos + inativos).",
+      "Cor: verde só se não há nenhum inativo; âmbar com algum; vermelho acima de {INATIVOS_VERMELHO_PCT}% (faixa provisória).",
+      "A linha de apoio escreve a conta: inativos ÷ clientes da base."
+    ],
+    "colunas": [
+      {
+        "nome": "% inativos",
+        "significado": "Inativos ÷ (ativos + inativos) × 100."
+      },
+      {
+        "nome": "Base",
+        "significado": "Clientes que compraram nos últimos {MESES_DA_BASE_DA_CARTEIRA} meses até 'dados até'."
+      },
+      {
+        "nome": "Inativo",
+        "significado": "Cliente da base com mais de {DIAS_PARA_INATIVO} dias sem comprar (180 ainda é ativo; 181 já é inativo)."
+      },
+      {
+        "nome": "Ativo",
+        "significado": "Cliente da base que comprou nos últimos {DIAS_PARA_INATIVO} dias."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Só clientes e indústrias com cadastro ativo (é a fila de trabalho do vendedor).",
+      "Janela fixa: ano/mês do filtro não mudam; as dimensões valem e então contam só as compras do recorte (ex.: com uma indústria, inativo é quem não compra DELA há mais de {DIAS_PARA_INATIVO} dias).",
+      "O indicador conta todos os clientes da base, inclusive os de carteira de dono que não cumpre metas e os sem carteira.",
+      "Dividir só pelos ativos daria outro número; a conta da casa usa a base inteira."
+    ],
+    "cuidados": [
+      "O corte vermelho de {INATIVOS_VERMELHO_PCT}% é provisório (revisar em 23/11/2026) e não é meta do cliente. Os cortes são fixos; os 12 últimos fechamentos só conferem se a faixa acende.",
+      "Poucos clientes na base (menos de {CLIENTES_MINIMOS_NA_CARTEIRA}) deixam o percentual instável: um cliente a mais mexe 10 pontos.",
+      "Não se aplica com meses salteados.",
+      "Não se aplica no modo de vendedor 1×N (cada cliente pode ter vários vendedores), porque a carteira exige um dono por cliente; também fica desligado em empresa sem as colunas de carteira.",
+      "A aba Hoje avisa cedo (clientes sem comprar há {DIAS_SEM_COMPRAR}+ dias); a Equipe só chama de inativo depois de {DIAS_PARA_INATIVO} dias. Um cliente com 120 dias aparece em 'Quem parou de comprar' e ainda conta como ativo na Equipe.",
+      "Os '12 meses' também diferem: na Hoje vão do dia 1 do mês 11 meses atrás até 'dados até'; na Equipe são os últimos 365 dias corridos."
+    ],
+    "origem": [
+      "src/iris/rotinas/equipe.ts:1-12",
+      "src/iris/rotinas/equipe.ts:23-37",
+      "src/iris/rotinas/equipe.ts:143",
+      "src/iris/rotinas/montar.ts:2290-2329",
+      "src/iris/rotinas/faixas.ts:154-165",
+      "src/iris/rotinas/equipe.consultas.ts:46-67"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "equipe.carteira",
+    "aba": "equipe",
+    "tipo": "barras_empilhadas",
+    "titulo": "Clientes ativos × inativos por carteira",
+    "oQueMostra": "Para cada vendedor dono de carteira, quantos clientes estão ativos e quantos inativos.",
+    "comoLer": [
+      "Uma barra por carteira (dono do cliente). Cinza-ardósia = ativos; âmbar = inativos (atenção, não 'ruim').",
+      "Rótulo: 'Nome ativos/base = cobertura%'.",
+      "Última barra cinza, 'Sem carteira': clientes sem vendedor de carteira.",
+      "Na tabela, '· acima da faixa' marca carteira com inativos acima de {INATIVOS_VERMELHO_PCT}%."
+    ],
+    "colunas": [
+      {
+        "nome": "Carteira",
+        "significado": "Vendedor dono da carteira do cliente."
+      },
+      {
+        "nome": "Ativos / Inativos",
+        "significado": "Clientes da carteira que compraram há até / há mais de {DIAS_PARA_INATIVO} dias."
+      },
+      {
+        "nome": "Base",
+        "significado": "Ativos + inativos."
+      },
+      {
+        "nome": "Cobertura",
+        "significado": "Ativos ÷ base da carteira."
+      },
+      {
+        "nome": "Inativos ÷ base",
+        "significado": "Percentual de inativos da carteira."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Mesma regra do cartão 'Clientes inativos' (base de {MESES_DA_BASE_DA_CARTEIRA} meses; inativo > {DIAS_PARA_INATIVO} dias).",
+      "Carteira de dono que não cumpre metas (coringa/promotor) sai das barras, mas o cliente continua na conta geral.",
+      "O vendedor do filtro vale como DONO da carteira."
+    ],
+    "cuidados": [
+      "Cobertura alta numa carteira pequena engana: a leitura de menor/maior cobertura só compara carteiras com {CLIENTES_MINIMOS_NA_CARTEIRA}+ clientes.",
+      "Dono da carteira ≠ quem fechou o pedido (ver 'Vendas por vendedor').",
+      "Não se aplica no modo de vendedor 1×N (cada cliente pode ter vários vendedores), porque a carteira exige um dono por cliente; também fica desligado em empresa sem as colunas de carteira."
+    ],
+    "origem": [
+      "src/iris/rotinas/equipe.ts:143-160",
+      "src/iris/rotinas/equipe.ts:179-300",
+      "src/iris/rotinas/montar.ts:2338-2387",
+      "src/iris/rotinas/equipe.consultas.ts:30-67"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "equipe.vendas_por_vendedor",
+    "aba": "equipe",
+    "tipo": "barras_horizontais",
+    "titulo": "Vendas por vendedor",
+    "oQueMostra": "Quanto cada vendedor vendeu no período, comparado com os mesmos dias do ano anterior.",
+    "comoLer": [
+      "Barras = os 10 que mais venderam; abaixo, a tabela com todos (até 60).",
+      "Vendedor que vendeu na base e caiu a zero continua na lista, de propósito.",
+      "Variação verde = alta; vermelha = queda."
+    ],
+    "colunas": [
+      {
+        "nome": "Vendedor",
+        "significado": "Quem fechou o pedido (autoria)."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Realizado até 'dados até'."
+      },
+      {
+        "nome": "Mesmos dias do ano anterior",
+        "significado": "Mesmo intervalo um ano antes."
+      },
+      {
+        "nome": "Variação",
+        "significado": "(atual − base) ÷ base."
+      },
+      {
+        "nome": "Participação",
+        "significado": "Faturamento do vendedor ÷ total de todos os vendedores que cumprem metas (inclusive os que ficam além das 60 linhas listadas)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Variação = (realizado − base) ÷ base × 100. Realizado = do dia 1 do primeiro mês até 'dados até'. Base = os mesmos dias um ano antes (29/02 vira 28/02): nunca mês parcial contra mês cheio. Base zero: aparece '—', nunca um percentual inventado.",
+      "Ranking por AUTORIA, só vendedores que cumprem metas; promotores/coringas ficam fora e o valor deles é avisado.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "O vendedor do filtro vale como autor do pedido (diferente da carteira).",
+      "Quem não tem venda nos dois lados fica de fora (o cartão conta quantos)."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:2392-2451",
+      "src/iris/rotinas/equipe.consultas.ts:69-106",
+      "src/iris/rotinas/aplicacao.ts:39-45"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "equipe.meta_por_colaborador",
+    "aba": "equipe",
+    "tipo": "aviso",
+    "titulo": "Meta por colaborador (desligado)",
+    "oQueMostra": "Cartão desligado: não há meta por vendedor cadastrada.",
+    "comoLer": [
+      "Mostra só o motivo; não tem número."
+    ],
+    "colunas": [],
+    "medidas": [
+      "Ainda não há meta cadastrada por vendedor."
+    ],
+    "cuidados": [
+      "Volta quando houver meta por vendedor."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:125-126",
+      "src/iris/rotinas/montar.ts:2477"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "equipe.ultima_visita",
+    "aba": "equipe",
+    "tipo": "aviso",
+    "titulo": "Última visita (desligado)",
+    "oQueMostra": "Cartão desligado: a última visita ainda não está disponível neste painel.",
+    "comoLer": [
+      "Mostra só o motivo; não tem número."
+    ],
+    "colunas": [],
+    "medidas": [
+      "Sem essa informação não há número a mostrar."
+    ],
+    "cuidados": [
+      "Volta quando a última visita estiver disponível."
+    ],
+    "origem": [
+      "src/iris/rotinas/montar.ts:127-128",
+      "src/iris/rotinas/montar.ts:2478"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "sell_in_out",
+    "aba": "sell_in_out",
+    "tipo": "aviso",
+    "titulo": "Sell In/Out (aba desligada)",
+    "oQueMostra": "Aba desligada: o sell-out ainda não está disponível neste painel.",
+    "comoLer": [
+      "Não tem cartões; mostra só o motivo."
+    ],
+    "colunas": [],
+    "medidas": [
+      "Aba desligada não consulta nada."
+    ],
+    "cuidados": [],
+    "origem": [
+      "src/iris/rotinas/montar.ts:132-133",
+      "src/iris/rotinas/montar.ts:2527"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "descoberta.comparacao_justa",
+    "aba": "visao_geral",
+    "tipo": "descoberta",
+    "titulo": "Comparação justa",
+    "oQueMostra": "O período contra o período anterior e contra o mesmo período do ano anterior, sempre no mesmo número de dias.",
+    "comoLer": [
+      "Título diz se está maior, menor ou igual e quanto.",
+      "Tabela: período atual e cada base (mês anterior, ano anterior) com faturamento, pedidos, ticket e dias.",
+      "Se as duas bases apontam sentidos opostos acima de {LIMIAR_DE_TOM_PCT}%, as duas aparecem."
+    ],
+    "colunas": [
+      {
+        "nome": "Faturamento",
+        "significado": "Soma das vendas do período."
+      },
+      {
+        "nome": "Pedidos",
+        "significado": "Pedidos distintos."
+      },
+      {
+        "nome": "Ticket médio",
+        "significado": "Faturamento ÷ pedidos."
+      },
+      {
+        "nome": "Dias",
+        "significado": "Dias cobertos; o mês aberto vai só até 'dados até', dos dois lados."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Base só serve com {PEDIDOS_MINIMOS_NA_BASE}+ pedidos; senão a análise não aparece.",
+      "Tom: queda > {LIMIAR_DE_TOM_PCT}% alerta, alta > {LIMIAR_DE_TOM_PCT}% celebra, senão neutro. Períodos acima de 24 meses não são comparados.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Não afirma causa."
+    ],
+    "origem": [
+      "src/iris/descobertas/lente-comparacao.ts:1-6",
+      "src/iris/descobertas/tempo.ts:60-83",
+      "src/iris/descobertas/pisos.ts:7-18"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "descoberta.quem_explica",
+    "aba": "visao_geral",
+    "tipo": "descoberta",
+    "titulo": "Quem explica a variação",
+    "oQueMostra": "Quando o faturamento varia, quais indústrias, clientes, grupos ou UFs concentram a mudança.",
+    "comoLer": [
+      "Tabela por dimensão (a que mais concentra a variação), com os 3 maiores contribuintes e os que foram contra.",
+      "'% da variação' = parte da diferença total que cada um explica."
+    ],
+    "colunas": [
+      {
+        "nome": "Atual / Base",
+        "significado": "Faturamento do item no período e na base."
+      },
+      {
+        "nome": "Variação",
+        "significado": "Atual − base, em R$."
+      },
+      {
+        "nome": "% da variação",
+        "significado": "Variação do item ÷ variação total."
+      }
+    ],
+    "medidas": [
+      "Item só conta se mexeu pelo menos {CONTRIBUINTE_MINIMO_PCT}% do faturamento da base.",
+      "Dimensão já filtrada não é usada; o grupo de produto só entra em períodos de até 3 meses.",
+      "Base: ano anterior, ou o período imediatamente anterior.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Explicar a variação não é provar a causa: 'X explica 92% da queda' não quer dizer 'X causou'."
+    ],
+    "origem": [
+      "src/iris/descobertas/lente-quem-explica.ts:1-10",
+      "src/iris/descobertas/pisos.ts:11",
+      "src/iris/descobertas/pisos.ts:42"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "descoberta.dependencia",
+    "aba": "visao_geral",
+    "tipo": "descoberta",
+    "titulo": "Dependência de clientes",
+    "oQueMostra": "Avisa quando poucos clientes sustentam o faturamento, ou quando o mês teve bem menos clientes comprando que o melhor mês do ano.",
+    "comoLer": [
+      "Gráfico dos 5 maiores clientes com % acumulado; tabela de clientes que compraram por mês.",
+      "'Positivação baixa' = clientes do mês ≤ {POSITIVACAO_NOTAVEL_PCT}% do melhor mês dos últimos {MESES_DA_ROTINA}."
+    ],
+    "colunas": [
+      {
+        "nome": "Mês",
+        "significado": "Mês-calendário (cortado no mesmo dia quando parcial)."
+      },
+      {
+        "nome": "Clientes",
+        "significado": "Clientes distintos que compraram no mês."
+      },
+      {
+        "nome": "Faturamento",
+        "significado": "Vendas do mês."
+      }
+    ],
+    "medidas": [
+      "Precisa de pelo menos {CLIENTES_MINIMOS} clientes.",
+      "Aparece com 3 maiores ≥ {TOP3_NOTAVEL_PCT}%, ou 5 maiores ≥ {TOP5_NOTAVEL_PCT}%, ou positivação ≤ {POSITIVACAO_NOTAVEL_PCT}% do melhor mês.",
+      "Histórico de vendas não é filtrado por ativo: indústria ou cliente inativo com venda no período continua contando.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "É histórico/decomposição: não filtra clientes ativos."
+    ],
+    "origem": [
+      "src/iris/descobertas/lente-dependencia.ts:1-9",
+      "src/iris/descobertas/pisos.ts:13-25"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "descoberta.largou_marcas",
+    "aba": "visao_geral",
+    "tipo": "descoberta",
+    "titulo": "Largou marcas",
+    "oQueMostra": "Clientes (ou redes) que continuam comprando, mas pararam de comprar {MARCAS_LARGADAS_MINIMAS} ou mais indústrias que compravam com regularidade.",
+    "comoLer": [
+      "Tabela: cliente, marca largada, última compra, dias sem comprar e quanto valia (R$ em 12 meses).",
+      "Destaque quando várias marcas pararam na mesma janela de {JANELA_DA_MESMA_SEMANA_DIAS} dias (sinal de desmonte).",
+      "Com uma indústria no filtro, lista os que largaram aquela marca."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente — marcas largadas de regulares",
+        "significado": "Cliente ou rede (várias lojas do mesmo grupo contam como um só comprador)."
+      },
+      {
+        "nome": "Marca",
+        "significado": "Indústria largada."
+      },
+      {
+        "nome": "Última compra",
+        "significado": "Data da última compra da marca."
+      },
+      {
+        "nome": "Dias sem",
+        "significado": "Dias desde essa compra."
+      },
+      {
+        "nome": "R$ em 12 meses",
+        "significado": "Vendas da marca nos 12 meses até a última compra dela (o que deixou de entrar)."
+      }
+    ],
+    "medidas": [
+      "Regular = pelo menos {COMPRAS_MINIMAS_DA_MARCA} dias de compra nos 12 meses até a última compra da marca.",
+      "Parou = sem comprar há max({SILENCIO_MINIMO_DIAS} dias, {SILENCIO_EM_CICLOS} ciclos da marca); continua comprando = última compra em qualquer marca há até {AINDA_COMPRA_DIAS} dias.",
+      "Sem filtro, precisa largar {MARCAS_LARGADAS_MINIMAS}+ marcas; janela de {MESES_DA_SERIE_AGIR_AGORA} meses; só cliente e indústria ativos.",
+      "Mostra até {LINHAS_LARGOU} linhas.",
+      "@@REGRA_VALOR@@"
+    ],
+    "cuidados": [
+      "Marca parada isolada é ruído e não aparece sem filtro."
+    ],
+    "origem": [
+      "src/iris/descobertas/lente-largou.ts:1-14",
+      "src/iris/descobertas/pisos.ts:66-78"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "narrativa.ticket",
+    "aba": "industrias",
+    "tipo": "narrativa",
+    "titulo": "Ticket da indústria vs. média",
+    "oQueMostra": "Uma frase dizendo se o ticket médio da indústria filtrada está acima ou abaixo da média das indústrias.",
+    "comoLer": [
+      "Aparece na faixa de frases da aba, só com UMA indústria no filtro.",
+      "Percentual = diferença do ticket dela contra o ticket médio geral do mesmo recorte."
+    ],
+    "colunas": [
+      {
+        "nome": "Ticket da indústria",
+        "significado": "Faturamento ÷ pedidos da indústria."
+      },
+      {
+        "nome": "Média geral",
+        "significado": "Ticket do recorte sem o filtro de indústria."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Só fala com diferença de {DIFERENCA_MINIMA_DO_TICKET_PCT}% ou mais; sem benchmark externo."
+    ],
+    "cuidados": [
+      "Ticket não é melhor nem pior por si."
+    ],
+    "origem": [
+      "src/iris/rotinas/narrativas.ts:91-128",
+      "src/iris/rotinas/narrativas.ts:36"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "narrativa.participacao",
+    "aba": "industrias",
+    "tipo": "narrativa",
+    "titulo": "Participação da indústria",
+    "oQueMostra": "Uma frase com a fatia da indústria filtrada no seu faturamento e quanto ela mudou.",
+    "comoLer": [
+      "Aparece só com UMA indústria filtrada.",
+      "A variação é em pontos percentuais contra a base."
+    ],
+    "colunas": [
+      {
+        "nome": "Participação",
+        "significado": "Faturamento da indústria ÷ faturamento do recorte sem o filtro de indústria."
+      },
+      {
+        "nome": "Variação (pontos percentuais)",
+        "significado": "Participação realizada − participação nos mesmos dias do ano anterior, em pontos percentuais; só com {PEDIDOS_MINIMOS_NA_BASE}+ pedidos na base."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Filtro global: indústria, cliente, vendedor, UF, rede e linha recortam os números. Ano e mês trocam o período; a base vira o mesmo período do ano anterior (ou o ano menor, se você escolher dois anos)."
+    ],
+    "cuidados": [
+      "Variação menor que 0,05 ponto percentual não é citada."
+    ],
+    "origem": [
+      "src/iris/rotinas/narrativas.ts:112-158"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "narrativa.concentracao",
+    "aba": "visao_geral",
+    "tipo": "narrativa",
+    "titulo": "Concentração de clientes",
+    "oQueMostra": "Uma frase de atenção quando poucos clientes pesam muito no faturamento.",
+    "comoLer": [
+      "Aparece em Visão Geral, Indústrias e Clientes na faixa 'Pedem ação' / 'Para observar'.",
+      "Dispara com 1 cliente ≥ {CLIENTE_PESADO_PCT}%, ou 3 maiores ≥ {TOP3_NOTAVEL_PCT}%, ou 5 maiores ≥ {TOP5_NOTAVEL_PCT}%."
+    ],
+    "colunas": [
+      {
+        "nome": "Cliente maior",
+        "significado": "Fatia do maior cliente no faturamento do recorte."
+      },
+      {
+        "nome": "3 / 5 maiores",
+        "significado": "Fatia somada dos 3 ou 5 maiores."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Período padrão: os {MESES_DA_ROTINA} meses-calendário que terminam no mês de 'dados até' (último dia com venda lançada). O mês aberto entra inteiro, inclusive pedido com data futura (isso vem avisado no cartão).",
+      "Precisa de pelo menos {CLIENTES_MINIMOS} clientes com venda."
+    ],
+    "cuidados": [
+      "Concentração não é erro: é risco a observar."
+    ],
+    "origem": [
+      "src/iris/rotinas/narrativas.ts:161-203",
+      "src/iris/rotinas/narrativas.ts:36-40"
+    ],
+    "pendencias": [],
+    "tambemEm": [
+      "industrias",
+      "clientes"
+    ]
+  },
+  {
+    "id": "narrativa.pico",
+    "aba": "visao_geral",
+    "tipo": "narrativa",
+    "titulo": "Mês de pico",
+    "oQueMostra": "Uma frase dizendo qual foi o mês de maior venda do ano e quanto pesou.",
+    "comoLer": [
+      "Só aparece com um ano inteiro (12 meses contíguos).",
+      "Pico = mês com {RAZAO_DO_PICO}× a média mensal ou mais (corte provisório)."
+    ],
+    "colunas": [
+      {
+        "nome": "% do período",
+        "significado": "Vendas do mês de pico ÷ vendas dos {MESES_MINIMOS_DO_PICO} meses."
+      },
+      {
+        "nome": "Média por mês",
+        "significado": "Faturamento total ÷ número de meses."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "O mês aberto conta inteiro, com pedido de data futura."
+    ],
+    "cuidados": [
+      "Corte de 1,5× é provisório.",
+      "Não aparece com meses salteados."
+    ],
+    "origem": [
+      "src/iris/rotinas/narrativas.ts:205-238",
+      "src/iris/rotinas/narrativas.ts:40-43"
+    ],
+    "pendencias": []
+  },
+  {
+    "id": "narrativa.sem_comprar",
+    "aba": "visao_geral",
+    "tipo": "narrativa",
+    "titulo": "Clientes ativos sem comprar",
+    "oQueMostra": "Uma frase com quantos clientes ativos estão há {DIAS_SEM_COMPRAR} dias ou mais sem comprar e quanto eles compraram nos últimos {MESES_DO_HISTORICO_SEM_COMPRAR} meses.",
+    "comoLer": [
+      "Aparece em Visão Geral e Clientes.",
+      "O valor é histórico real, não estimativa."
+    ],
+    "colunas": [
+      {
+        "nome": "Clientes",
+        "significado": "Clientes com cadastro ativo cuja última compra (em indústrias com cadastro ativo) tem {DIAS_SEM_COMPRAR}+ dias."
+      },
+      {
+        "nome": "Valor",
+        "significado": "Soma que esses clientes compraram das indústrias com cadastro ativo, do dia 1 do mês 11 meses atrás até 'dados até' (histórico real)."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "Janela fixa; período do filtro não vale; dimensões valem."
+    ],
+    "cuidados": [
+      "A aba Hoje avisa cedo (clientes sem comprar há {DIAS_SEM_COMPRAR}+ dias); a Equipe só chama de inativo depois de {DIAS_PARA_INATIVO} dias. Um cliente com 120 dias aparece em 'Quem parou de comprar' e ainda conta como ativo na Equipe.",
+      "Compra de indústria inativa não conta aqui; com uma indústria no filtro, é a última compra dela."
+    ],
+    "origem": [
+      "src/iris/rotinas/narrativas.ts:240-262",
+      "src/iris/rotinas/narrativas.consultas.ts:17-33"
+    ],
+    "pendencias": [],
+    "tambemEm": [
+      "clientes"
+    ]
+  },
+  {
+    "id": "pergunta.grafico_livre",
+    "aba": "pergunta",
+    "tipo": "grafico_livre",
+    "titulo": "Gráfico livre / resposta à sua pergunta",
+    "oQueMostra": "O gráfico que você monta (ou que a IRIS monta a partir da sua pergunta), sempre a partir de uma lista fechada de medidas e dimensões.",
+    "comoLer": [
+      "Tipos: linha, barras, ranking (barras horizontais), barras empilhadas, rosca, Pareto (ABC), mapa de calor, dispersão, tabela e indicadores.",
+      "Se há mais itens que o limite do gráfico, aparece um aviso: 'Mostrando os N maiores…'. Ranking e Pareto deixam o resto de fora (mas contam no total); rosca, barras, empilhado e mapa de calor somam o resto em 'Outros'.",
+      "'Comparar com o ano anterior' acrescenta a linha tracejada do mesmo período um ano antes."
+    ],
+    "colunas": [
+      {
+        "nome": "Medida: Faturamento",
+        "significado": "Soma do valor dos itens dos pedidos de venda."
+      },
+      {
+        "nome": "Medida: Quantidade",
+        "significado": "Soma das quantidades vendidas."
+      },
+      {
+        "nome": "Medida: Pedidos",
+        "significado": "Pedidos distintos (indústria + número)."
+      },
+      {
+        "nome": "Medida: Clientes",
+        "significado": "Clientes distintos que compraram."
+      },
+      {
+        "nome": "Medida: Produtos (SKUs)",
+        "significado": "SKUs distintos (indústria + código)."
+      },
+      {
+        "nome": "Medida: Ticket médio",
+        "significado": "Faturamento ÷ pedidos distintos."
+      },
+      {
+        "nome": "Dimensões",
+        "significado": "Mês, trimestre, ano, indústria, produto, grupo de produto, cliente, UF, cidade, vendedor, área de atuação."
+      }
+    ],
+    "medidas": [
+      "Entram só pedidos de venda (situações P e F). Cotação e pedido cancelado nunca entram. Essa regra vem do banco do RepOne, o BI não a recalcula.",
+      "@@REGRA_VALOR@@",
+      "Faturamento e quantidade podem ser somados; pedidos, clientes, SKUs e ticket médio não se somam entre linhas (o mesmo cliente comprando de duas indústrias conta nas duas), por isso não têm '% do total'.",
+      "Gráficos de vendedor não mostram promotor/coringa (quem não cumpre metas); o valor deles é avisado.",
+      "Pedido com data posterior a hoje conta no mês em que cai e vem avisado.",
+      "@@REGRA_QUANTIDADE@@"
+    ],
+    "cuidados": [
+      "Cada resposta mostra um 'Entendi: …' e, se algo não ficou claro, as dúvidas.",
+      "A pergunta é sempre respondida dentro de uma lista fechada de análises."
+    ],
+    "origem": [
+      "src/iris/chart/catalog.ts:147-300",
+      "src/iris/chart/run.ts:153-215",
+      "src/iris/chart/run.ts:277-280",
+      "src/iris/chart/run.ts:543-562",
+      "src/iris/chart/spec.ts:50-72"
+    ],
+    "pendencias": []
+  }
+]

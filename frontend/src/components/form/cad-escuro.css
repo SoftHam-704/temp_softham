@@ -1,0 +1,297 @@
+/*
+ * TEMA "IRIS ESCURO" DOS CADASTROS (`.cad-escuro`) — PILOTO em Indústrias (Hamilton, 06/11/2026).
+ *
+ * Referência de linguagem: o modal do IObit (fundo escuro em CAMADAS, texto branco em 3 NÍVEIS, UM único acento
+ * saturado) e a ilustração que "alegra" o dark; norte estético B-2 Spirit (potente, tecnológico, limpo).
+ * Memória: visao-visual-cadastros-contraste-e-ilustracao.
+ *
+ * ESCOPO (teste em `src/arquitetura/cadEscuro.test.ts`): tudo aqui mora sob `.cad-escuro` (ou `.cad-ilustra`);
+ * nada em :root, html ou body; os tokens `--cad-*` só são DECLARADOS sob `.cad-escuro`. As outras telas não mudam
+ * (a classe só entra quando a CrudWindow recebe `tema="iris-escuro"`).
+ *
+ * CAMADAS (do fundo para cima): fundo da janela → barra/nav → cartão/grade → cabeçalho de seção → (campo é um
+ * poço mais escuro que o cartão). TEXTO em 3 níveis: t1 valores e títulos, t2 rótulos, t3 dicas — todos AA (4.5:1)
+ * sobre toda superfície em que aparecem. ACENTO único: teal (sinal ok/ativo do tema base IRIS), reservado à ação
+ * principal (Novo/Salvar), ao foco e ao item ativo; nenhum outro matiz saturado.
+ * Nada abaixo de 12px. Movimento: só `opacity` (a ilustração), curva da casa, desligado com prefers-reduced-motion.
+ * Sem listra lateral colorida, sem texto em degradê, sem #000/#fff puros.
+ */
+
+.cad-escuro {
+  /* ── camadas ── */
+  --cad-fundo: #0c0f12;
+  --cad-barra: #11151a;
+  --cad-card: #161b21;
+  --cad-banda: #202831;
+  --cad-banda-2: #1a2129;
+  --cad-campo: #090b0e;
+  --cad-borda: #2c353e;
+  --cad-borda-forte: #3b4651;
+
+  /* ── texto em 3 níveis (tinta levemente azulada, nunca branco puro) ── */
+  --cad-t1: #f1f4f6;
+  --cad-t2: #c4cdd5;
+  --cad-t3: #9aa7b2;
+
+  /* ── o ÚNICO acento ── */
+  --cad-acento: #3fcdb9;
+  --cad-acento-forte: #5ad9c7;
+  --cad-sobre-acento: #06201c;
+
+  /* ── a janela e o formulário leem os tokens `--mdi-*`; aqui eles apontam para as camadas acima ── */
+  --mdi-janela: var(--cad-fundo);
+  --mdi-nav: var(--cad-barra);
+  --mdi-card: var(--cad-card);
+  --mdi-titulo: var(--cad-banda);
+  --mdi-banda-de: var(--cad-banda);
+  --mdi-banda-ate: var(--cad-banda-2);
+  --mdi-input: var(--cad-campo);
+  --mdi-borda: var(--cad-borda-forte);
+  --mdi-hair: var(--cad-borda);
+
+  color: var(--cad-t1);
+  color-scheme: dark;
+}
+
+/* ── nada abaixo de 12px, mesmo nos textos pequenos herdados da janela padrão ── */
+.cad-escuro [class*="text-[10px]"],
+.cad-escuro [class*="text-[10.5px]"],
+.cad-escuro [class*="text-[11px]"],
+.cad-escuro [class*="text-[11.5px]"] {
+  font-size: 12px;
+}
+
+/* ── os 3 níveis de branco nos textos que a janela padrão escreve com opacidade ── */
+.cad-escuro .text-foreground\/85,
+.cad-escuro .text-foreground\/80,
+.cad-escuro .text-foreground\/75,
+.cad-escuro .text-foreground\/70 {
+  color: var(--cad-t2);
+}
+.cad-escuro .text-foreground\/65,
+.cad-escuro .text-foreground\/60,
+.cad-escuro .text-foreground\/55,
+.cad-escuro .text-foreground\/50,
+.cad-escuro .text-foreground\/45 {
+  color: var(--cad-t3);
+}
+.cad-escuro .text-foreground\/40,
+.cad-escuro .text-foreground\/35 {
+  color: var(--cad-t3);
+  opacity: 0.75; /* item "soon": apagado de propósito, mas legível */
+}
+
+/* ── pontos e números vermelhos da janela padrão viram neutros; o acento é só teal ── */
+.cad-escuro .bg-sh-red:not(.cad-acao) {
+  background-color: var(--cad-t3);
+}
+.cad-escuro .text-sh-red {
+  color: var(--cad-acento);
+}
+
+/* ── LISTA: barra de busca e filtros ── */
+.cad-escuro .cad-barra {
+  background: var(--cad-barra);
+  border-color: var(--cad-borda);
+}
+.cad-escuro .cad-barra input {
+  background: var(--cad-campo);
+  border-color: var(--cad-borda-forte);
+  color: var(--cad-t1);
+}
+.cad-escuro .cad-barra input::placeholder {
+  color: var(--cad-t3);
+  opacity: 1;
+}
+.cad-escuro .cad-barra input:focus {
+  border-color: var(--cad-acento);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cad-acento) 35%, transparent);
+}
+.cad-escuro .cad-barra [role="tablist"] {
+  background: var(--cad-campo);
+  border-color: var(--cad-borda-forte);
+}
+.cad-escuro .cad-barra [role="tab"] {
+  color: var(--cad-t2);
+}
+.cad-escuro .cad-barra [role="tab"][aria-selected="true"] {
+  background: var(--cad-banda);
+  color: var(--cad-t1);
+}
+
+/* ── GRADE (DbGrid): cartão sobre o fundo, cabeçalho numa banda mais clara, linhas finas ── */
+.cad-escuro table {
+  background: var(--cad-card);
+}
+.cad-escuro thead {
+  background: var(--cad-banda);
+  color: var(--cad-t2);
+}
+.cad-escuro thead th {
+  border-bottom: 1px solid var(--cad-borda-forte);
+}
+.cad-escuro thead button:hover,
+.cad-escuro thead button[aria-sort] {
+  color: var(--cad-t1);
+}
+.cad-escuro tbody tr {
+  border-color: var(--cad-borda);
+  box-shadow: none;
+  transition: background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cad-escuro tbody tr:hover {
+  background: var(--cad-banda-2);
+  box-shadow: none;
+}
+.cad-escuro tbody tr[aria-selected="true"] {
+  background: color-mix(in srgb, var(--cad-acento) 12%, var(--cad-card));
+  box-shadow: none;
+}
+.cad-escuro tbody td {
+  color: var(--cad-t2);
+}
+.cad-escuro tbody td:first-child {
+  color: var(--cad-t1);
+  font-weight: 600;
+}
+.cad-escuro tbody td.font-mono {
+  color: var(--cad-t2);
+}
+
+/* ── FICHA: navegação lateral, cartões, cabeçalho de seção, rótulos, campos ── */
+.cad-escuro aside {
+  background: var(--cad-barra);
+  border-color: var(--cad-borda);
+}
+.cad-escuro aside nav button {
+  color: var(--cad-t2);
+}
+.cad-escuro aside nav button:hover {
+  background: var(--cad-banda-2);
+  color: var(--cad-t1);
+}
+.cad-escuro aside nav button.bg-white\/\[0\.08\] {
+  background: var(--cad-banda);
+  color: var(--cad-t1);
+}
+.cad-escuro section[data-section] > div {
+  background: var(--cad-card);
+  border-color: var(--cad-borda);
+}
+.cad-escuro section[data-section] > div > header {
+  background-image: none;
+  background-color: var(--cad-banda);
+  border-color: var(--cad-borda-forte);
+  box-shadow: none; /* a janela padrão tinha uma listra vermelha lateral aqui */
+}
+.cad-escuro section[data-section] > div > header h3 {
+  color: var(--cad-t1);
+}
+.cad-escuro section[data-section] > div > header > span:first-child {
+  background: var(--cad-card);
+  border-color: var(--cad-borda-forte);
+  color: var(--cad-t2);
+}
+.cad-escuro form label {
+  color: var(--cad-t2);
+}
+.cad-escuro form input,
+.cad-escuro form textarea,
+.cad-escuro form select {
+  background: var(--cad-campo);
+  border-color: var(--cad-borda-forte);
+  color: var(--cad-t1);
+}
+.cad-escuro form input::placeholder,
+.cad-escuro form textarea::placeholder {
+  color: var(--cad-t3);
+  opacity: 1;
+}
+.cad-escuro form input:focus,
+.cad-escuro form textarea:focus,
+.cad-escuro form select:focus {
+  border-color: var(--cad-acento);
+}
+.cad-escuro form [role="switch"] {
+  background: var(--cad-campo);
+  border-color: var(--cad-borda-forte);
+  color: var(--cad-t2);
+}
+.cad-escuro form [role="switch"][aria-checked="true"] {
+  background: color-mix(in srgb, var(--cad-acento) 14%, var(--cad-campo));
+  border-color: var(--cad-acento);
+  color: var(--cad-acento);
+}
+
+/* ── cabeçalho da ficha (FichaHeader) ── */
+.cad-escuro .font-display {
+  color: var(--cad-t1);
+}
+
+/* ── RODAPÉ da ficha e a AÇÃO PRINCIPAL (a única superfície cheia de teal) ── */
+.cad-escuro .cad-rodape {
+  background: var(--cad-barra);
+  border-color: var(--cad-borda);
+}
+.cad-escuro .cad-acao {
+  background: var(--cad-acento);
+  color: var(--cad-sobre-acento);
+  box-shadow: none;
+  transition:
+    opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cad-escuro .cad-acao:hover {
+  background: var(--cad-acento-forte);
+  filter: none;
+}
+.cad-escuro .cad-acao:focus-visible {
+  outline: 2px solid var(--cad-t1);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   ILUSTRAÇÃO DO FORM (`IlustracaoForm`): dois quadros (apagado/aceso) sobrepostos; só a OPACIDADE do aceso
+   anima, em ciclo lento. `mix-blend-mode: screen` faz o preto do quadro sumir sobre o fundo escuro; a máscara
+   radial apaga o resíduo das bordas. Dimensão FIXA (inline) para não haver salto de layout.
+   ============================================================ */
+
+@keyframes cad-ilustra-pulso {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.cad-ilustra {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(closest-side, black 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, black 62%, transparent 100%);
+}
+.cad-ilustra__q {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cad-ilustra__q--aceso {
+  opacity: 0;
+  animation: cad-ilustra-pulso 3.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-ilustra__q--aceso {
+    animation: none;
+    opacity: 0; /* fica o quadro apagado, parado */
+  }
+}

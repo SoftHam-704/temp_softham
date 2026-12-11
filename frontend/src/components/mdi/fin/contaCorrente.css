@@ -1,0 +1,124 @@
+/* Conta-corrente das representadas (P4) — só layout: TODA cor vem dos tokens do Financeiro (`.fin-raiz`). Fonte ≥ 12px,
+   números em Inter com dígitos de largura igual, sem trilho de rolagem visível (regra da casa). */
+.fin-raiz.cc-raiz {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.fin-raiz.cc-raiz .cc-barra {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 16px 8px;
+}
+.fin-raiz.cc-raiz .cc-campo {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--fin-texto-2);
+}
+.fin-raiz.cc-raiz .cc-campo input {
+  height: var(--fin-in-h);
+  padding: 0 8px;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 8px;
+  background: var(--fin-in-bg);
+  color: var(--fin-texto);
+  font:
+    13px Inter,
+    system-ui,
+    sans-serif;
+}
+.fin-raiz.cc-raiz .cc-abas {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.fin-raiz.cc-raiz .cc-margem {
+  margin: 0 16px;
+}
+.fin-raiz.cc-raiz .cc-nota {
+  font-size: 12px;
+  color: var(--fin-texto-2);
+}
+.fin-raiz.cc-raiz .cc-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 16px 6px;
+}
+.fin-raiz.cc-raiz .cc-kpi {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+}
+.fin-raiz.cc-raiz .cc-kpi__rot {
+  font-size: 12px;
+  color: var(--fin-texto-2);
+}
+.fin-raiz.cc-raiz .cc-kpi__val {
+  font-family: Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  color: var(--fin-texto);
+}
+.fin-raiz.cc-raiz .cc-kpi__val--destaque {
+  color: var(--fin-ok);
+}
+.fin-raiz.cc-raiz .cc-acoes {
+  display: flex;
+  gap: 8px;
+  padding: 6px 16px;
+}
+.fin-raiz.cc-raiz .cc-grade {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px 12px;
+  overflow: hidden;
+}
+.fin-raiz.cc-raiz .fin-num {
+  font-family: Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fin-raiz.cc-raiz .cc-aviso {
+  color: var(--fin-aviso);
+}
+.fin-raiz.cc-raiz .cc-risco {
+  color: var(--fin-risco);
+}
+.fin-raiz.cc-raiz .cc-fechada {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fin-ok);
+}
+/* gaveta das notas (à direita, a conta-corrente visível ao fundo) */
+.fin-raiz.cc-raiz .cc-gaveta {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: min(900px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0 0;
+  background: var(--fin-card);
+  border-left: 1px solid var(--fin-borda);
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.35);
+}
+.fin-raiz.cc-raiz .cc-gaveta__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+.fin-raiz.cc-raiz .cc-gaveta .cc-nota {
+  margin: 0 16px;
+}

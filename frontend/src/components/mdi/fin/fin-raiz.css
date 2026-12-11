@@ -1,0 +1,1281 @@
+/*
+ * IDENTIDADE DO FINANCEIRO (Hamilton, 03/11/2026) — fases 1 e 2.
+ *
+ * TUDO aqui mora sob `.fin-raiz`: nenhuma regra solta, nenhuma variável em :root (teste de arquitetura em
+ * `src/arquitetura/identidadeFinanceiro.test.ts`). Os tokens são `--fin-*`; onde o tema base IRIS tem equivalente
+ * (sinais de dinheiro, curva de animação, pilha de números) eles APONTAM para ele. O mapa token a token e o porquê
+ * estão em docs/TEMA-FINANCEIRO.md.
+ *
+ * A linguagem vem de um quadro de marca de terceiros: só a LINGUAGEM (paleta petróleo/teal sobre abismo, cartões com
+ * borda de 1px e raio generoso, pílulas, meio-tom, grade de pontos, globo de pontos). Nenhum logotipo, nome ou imagem deles.
+ *
+ * Futuro: `.fin-raiz` envolve TODAS as janelas do Financeiro (fase 3: Contas/Livro; fase 4: DRE/Fluxo/relatórios).
+ * Hoje só o Dashboard Hub o aplica; importar este CSS nas outras janelas não muda o visual delas.
+ *
+ * Fonte dos títulos: UM ponto de troca, `--fin-font-titulo`. Satoshi (Indian Type Foundry, ITF Free Font License 2.0:
+ * uso comercial e auto-hospedagem permitidos; PROIBIDO alterar o arquivo, inclusive subsetting e conversão de formato).
+ * Por isso o woff2 variável OFICIAL vai em public/fonts/satoshi/ exatamente como veio de fontshare.com, junto da licença.
+ * Não regerar, não recortar, não renomear a família interna. NÚMEROS continuam em Inter:
+ * "IRIS Numeros" (styles.css) vai na frente da pilha e assume dígitos e pontuação numérica.
+ *
+ * Efeitos: o globo gira e o fio de luz varre SÓ com <html data-efeitos="on"> e sem prefers-reduced-motion.
+ * Textura de imagem só em cabeçalho/hero/estado vazio — nunca atrás de tabela ou número.
+ */
+
+@font-face {
+  font-family: "Fin Titulo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url(/fonts/satoshi/Satoshi-Variable.woff2) format("woff2");
+}
+
+@keyframes fin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fin-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fin-beam {
+  from {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .fin-raiz {
+    /* ── paleta medida nos pixels do quadro (os escuros carregam uma pitada de teal; nunca neutro puro) ── */
+    --fin-petroleo: #033745;
+    --fin-petroleo-2: #194955;
+    --fin-teal-marca: #017d97;
+    --fin-teal-vivo: #248ca3;
+    --fin-nevoa: #5b969c;
+    --fin-prata: #789898;
+    --fin-prata-fio: #485858;
+    --fin-abismo: #041113;
+    --fin-abismo-2: #081818;
+    --fin-cartao: #0c1214;
+    --fin-preto: #000000;
+    --fin-papel: #f8f8f8;
+    --fin-branco: #ffffff;
+
+    /* ── superfícies, bordas, texto (papel de parede = abismo; cartão = cartão escuro) ── */
+    --fin-bg: var(--fin-abismo);
+    --fin-bg-2: var(--fin-abismo-2);
+    --fin-card: var(--fin-cartao);
+    --fin-card-2: #0f1a1d;
+    --fin-borda: #2a3a3c;
+    --fin-fio: var(--fin-prata-fio);
+    --fin-texto: #eaf3f3;
+    --fin-texto-2: #b4c8c8;
+    --fin-texto-3: #8fa9a9;
+    --fin-acento: var(--fin-nevoa);
+    --fin-acao: var(--fin-teal-marca);
+    --fin-acao-texto: var(--fin-branco);
+    --fin-contorno: #a9bcbc;
+
+    /* ── campos de formulário (fase 3): finUi.inputCls/labelCls usam estes com FALLBACK, então janelas fora da
+       raiz (DRE, fluxo, relatórios) seguem como estavam ── */
+    --fin-in-bg: #0a1517;
+    --fin-in-borda: #5f7a7a;
+    --fin-in-foco: var(--fin-nevoa);
+    --fin-in-h: 32px;
+    --fin-lbl-tam: 12px;
+    --fin-scrim: rgb(0 8 9 / 0.62);
+
+    /* ── SINAIS DE DINHEIRO: o quadro não tem verde/vermelho, o financeiro PRECISA. Ficam nos tokens do tema ── */
+    --fin-ok: var(--teal-glow); /* pago · recebido · positivo */
+    --fin-aviso: var(--attention); /* vence hoje · atenção */
+    --fin-risco: var(--risk); /* vencido · atraso · negativo */
+
+    /* ── tipografia: UM ponto de troca para a fonte de título ── */
+    --fin-font-titulo: "IRIS Numeros", "Fin Titulo", var(--font-sans);
+    --fin-font-texto: var(--font-sans);
+
+    /* ── forma e movimento ── */
+    --fin-raio: 14px;
+    --fin-raio-pilula: 999px;
+    --fin-ease: var(--ease-iris, cubic-bezier(0.2, 0.8, 0.2, 1));
+
+    background: var(--fin-bg);
+    color: var(--fin-texto);
+    font-family: var(--fin-font-texto);
+  }
+
+  /* modo PAPEL (relatórios/impressão — fase 4): tokens claros; o exemplo vive em FinAmostras. Pode ser o próprio
+     `.fin-raiz.fin-papel` ou um bloco `.fin-papel` dentro de uma raiz escura (cartão branco de contraste do quadro). */
+  .fin-raiz.fin-papel,
+  .fin-raiz .fin-papel {
+    --fin-bg: var(--fin-papel);
+    --fin-bg-2: #eef2f2;
+    --fin-card: var(--fin-branco);
+    --fin-card-2: #f2f6f6;
+    --fin-borda: #d3dcdc;
+    --fin-fio: #b9c7c7;
+    --fin-texto: #07242c;
+    --fin-texto-2: #2c4a50;
+    --fin-texto-3: #485858;
+    --fin-acento: #01627a;
+    --fin-acao: var(--fin-teal-marca);
+    --fin-contorno: #485858;
+    --fin-ok: var(--teal-ink);
+    --fin-aviso: var(--amber-ink);
+    --fin-risco: #b3261e;
+    background: var(--fin-bg);
+    color: var(--fin-texto);
+  }
+
+  /* ───────────── componentes (aditivos) ───────────── */
+
+  .fin-raiz .fin-card {
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fin-teal-vivo) 7%, var(--fin-card)) 0%,
+      var(--fin-card) 62%
+    );
+    border: 1px solid var(--fin-borda);
+    border-radius: var(--fin-raio);
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-card.fin-papel {
+    background: var(--fin-card);
+    border-color: var(--fin-borda);
+  }
+  .fin-raiz .fin-card--sobe {
+    animation: fin-rise 320ms var(--fin-ease) both;
+  }
+  .fin-raiz button.fin-card,
+  .fin-raiz a.fin-card {
+    cursor: pointer;
+    text-align: left;
+  }
+  .fin-raiz button.fin-card:hover {
+    transform: translateY(-1px);
+  }
+  .fin-raiz button.fin-card:focus-visible,
+  .fin-raiz .fin-pill:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 2px;
+  }
+
+  .fin-raiz .fin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: var(--fin-raio-pilula);
+    border: 1px solid var(--fin-contorno);
+    background: transparent;
+    color: var(--fin-texto);
+    font: 600 12.5px/1 var(--fin-font-texto);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .fin-raiz .fin-pill:hover {
+    transform: translateY(-1px);
+  }
+  .fin-raiz .fin-pill[aria-pressed="true"],
+  .fin-raiz .fin-pill--cheia {
+    background: var(--fin-acao);
+    border-color: var(--fin-acao);
+    color: var(--fin-acao-texto);
+  }
+  .fin-raiz .fin-pill--petroleo {
+    background: var(--fin-petroleo);
+    border-color: var(--fin-petroleo-2);
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-pill--compacta {
+    height: 26px;
+    padding: 0 9px;
+  }
+
+  .fin-raiz .fin-rotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px/1.2 var(--fin-font-texto);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fin-texto-3);
+  }
+
+  .fin-raiz .fin-titulo {
+    font-family: var(--fin-font-titulo);
+    font-weight: 500;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    line-height: 1.05;
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-titulo b {
+    font-weight: 800;
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-titulo--teal b {
+    color: var(--fin-nevoa);
+  }
+
+  .fin-raiz .fin-cruz {
+    display: inline-block;
+    color: var(--fin-prata);
+    font: 300 14px/1 var(--fin-font-texto);
+    user-select: none;
+  }
+  .fin-raiz .fin-traco {
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    background: var(--fin-prata);
+    vertical-align: middle;
+  }
+
+  /* números: sempre Inter, tabulares (serifa/geométrica só nas palavras) */
+  .fin-raiz .fin-num {
+    font-family: var(--fin-font-texto);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .fin-raiz .fin-ok {
+    color: var(--fin-ok);
+  }
+  .fin-raiz .fin-aviso {
+    color: var(--fin-aviso);
+  }
+  .fin-raiz .fin-risco {
+    color: var(--fin-risco);
+  }
+  .fin-raiz .fin-neutro {
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-muted {
+    color: var(--fin-texto-3);
+  }
+  .fin-raiz .fin-t2 {
+    color: var(--fin-texto-2);
+  }
+  .fin-raiz .fin-linha {
+    border-bottom: 1px solid var(--fin-borda);
+  }
+  .fin-raiz .fin-linha:last-child {
+    border-bottom: 0;
+  }
+  .fin-raiz .fin-sep-v {
+    width: 1px;
+    height: 18px;
+    background: var(--fin-fio);
+  }
+  .fin-raiz .fin-trilho {
+    stroke: var(--fin-borda);
+  }
+  .fin-raiz .fin-icone {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--fin-borda);
+    background: var(--fin-card-2);
+    color: var(--fin-acento);
+  }
+
+  /* HERO: degradê teal (névoa em cima → petróleo embaixo), texturas só aqui */
+  .fin-raiz .fin-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fin-nevoa) 30%, var(--fin-petroleo)) 0%,
+      var(--fin-petroleo-2) 38%,
+      var(--fin-petroleo) 74%,
+      var(--fin-abismo) 100%
+    );
+    border-bottom: 1px solid var(--fin-fio);
+  }
+  /* textura de IA (pena, skill banana, 03/11/2026): só no cabeçalho, à direita, esmaecendo para a esquerda;
+     fica ATRÁS do globo e dos pontos (primeiro no empilhamento) e nunca sob tabela ou número. */
+  .fin-raiz .fin-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 38%;
+    z-index: 0;
+    pointer-events: none;
+    background: url(/img/fin/textura-pena-cabecalho.webp) right center / cover no-repeat;
+    opacity: 0.5;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  }
+  .fin-raiz .fin-hero > .fin-hero__conteudo {
+    position: relative;
+    z-index: 2;
+  }
+  .fin-raiz .fin-hero__tex {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .fin-raiz .fin-hero__tex--pontos {
+    inset: 0 auto 0 0;
+    width: 46%;
+    opacity: 0.55;
+    mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
+  }
+  .fin-raiz .fin-hero__tex--meio-tom {
+    inset: 0 auto auto 34%;
+    width: 28%;
+    height: 44px;
+    opacity: 0.5;
+    transform: scaleY(-1);
+  }
+  .fin-raiz .fin-hero__tex--globo {
+    right: 14px;
+    top: -34px;
+    width: 190px;
+    height: 190px;
+    opacity: 0.95;
+  }
+  /* fio/feixe de luz: gradiente CSS; parado por padrão, varre só com efeitos ligados */
+  .fin-raiz .fin-hero__feixe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--fin-nevoa) 30%,
+      var(--fin-teal-vivo) 50%,
+      transparent 100%
+    );
+    opacity: 0.7;
+  }
+  .fin-raiz .fin-hero__feixe::after {
+    content: "";
+    position: absolute;
+    inset: -1px 0 -1px;
+    width: 26%;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+    opacity: 0;
+  }
+
+  /* estado vazio: pena de IA bem discreta ao fundo, sob a grade de pontos e o texto */
+  .fin-raiz .fin-vazio::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: url(/img/fin/textura-pena-vazio.webp) center / cover no-repeat;
+    opacity: 0.28;
+  }
+  .fin-raiz .fin-vazio > * {
+    position: relative;
+  }
+
+  /* estado vazio com textura (grade de pontos + cruz) */
+  .fin-raiz .fin-vazio {
+    position: relative;
+    display: grid;
+    place-items: center;
+    gap: 6px;
+    text-align: center;
+    overflow: hidden;
+    padding: 18px 12px;
+    border-radius: var(--fin-raio);
+    border: 1px dashed var(--fin-fio);
+    background-color: color-mix(in srgb, var(--fin-abismo-2) 70%, var(--fin-card));
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--fin-prata) 34%, transparent) 1px,
+      transparent 1.4px
+    );
+    background-size: 14px 14px;
+    color: var(--fin-texto-2);
+  }
+
+  /* efeitos ligados de propósito (e sem reduced-motion): globo gira devagar, feixe varre */
+  :root[data-efeitos="on"] .fin-raiz .fin-anim-orbit {
+    transform-origin: 50% 50%;
+    animation: fin-orbit 90s linear infinite;
+  }
+  :root[data-efeitos="on"] .fin-raiz .fin-hero__feixe::after {
+    animation: fin-beam 7s var(--fin-ease) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fin-raiz .fin-card--sobe {
+      animation: none;
+    }
+    .fin-raiz .fin-pill:hover,
+    .fin-raiz button.fin-card:hover {
+      transform: none;
+    }
+    :root[data-efeitos="on"] .fin-raiz .fin-anim-orbit,
+    :root[data-efeitos="on"] .fin-raiz .fin-hero__feixe::after {
+      animation: none;
+    }
+  }
+
+  /* ───────────── fase 3: Contas a Pagar/Receber e Livro Caixa ───────────── */
+
+  .fin-raiz .fin-hero--compacto .fin-hero__tex--pontos {
+    width: 38%;
+    opacity: 0.4;
+  }
+  .fin-raiz.fin-janela,
+  .fin-raiz .fin-janela {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .fin-raiz .fin-barra {
+    flex: none;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--fin-borda);
+    background: var(--fin-bg-2);
+  }
+  .fin-raiz .fin-kpi {
+    padding: 6px 12px;
+    min-width: 0;
+  }
+  .fin-raiz .fin-kpi__v {
+    margin-top: 2px;
+    font: 700 16px/1.15 var(--fin-font-texto);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* botões: pílula (a mesma linguagem do FinPill) */
+  .fin-raiz .fin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: var(--fin-raio-pilula);
+    border: 1px solid var(--fin-contorno);
+    background: transparent;
+    color: var(--fin-texto);
+    font: 600 13px/1 var(--fin-font-texto);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .fin-raiz .fin-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fin-nevoa) 16%, transparent);
+  }
+  .fin-raiz .fin-btn--cheio {
+    background: var(--fin-acao);
+    border-color: var(--fin-acao);
+    color: var(--fin-acao-texto);
+  }
+  .fin-raiz .fin-btn--cheio:hover:not(:disabled) {
+    background: var(--fin-teal-vivo);
+  }
+  .fin-raiz .fin-btn--aviso {
+    border-color: var(--fin-aviso);
+    color: var(--fin-aviso);
+  }
+  .fin-raiz .fin-btn--risco {
+    border-color: var(--fin-risco);
+    color: var(--fin-risco);
+  }
+  .fin-raiz .fin-btn--mini {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .fin-raiz .fin-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .fin-raiz .fin-btn:focus-visible,
+  .fin-raiz .fin-gaveta:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 2px;
+  }
+  .fin-raiz .fin-btn-icone {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--fin-risco) 45%, transparent);
+    background: color-mix(in srgb, var(--fin-risco) 10%, transparent);
+    color: var(--fin-risco);
+    cursor: pointer;
+  }
+
+  /* selos de situação: aberto neutro · vence hoje âmbar · vencido vermelho · pago/recebido teal */
+  .fin-raiz .fin-selo {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--fin-raio-pilula);
+    border: 1px solid var(--fin-fio);
+    font: 600 12px/1 var(--fin-font-texto);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--fin-texto-2);
+  }
+  .fin-raiz .fin-selo--hoje {
+    color: var(--fin-aviso);
+    border-color: color-mix(in srgb, var(--fin-aviso) 55%, transparent);
+    background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  }
+  .fin-raiz .fin-selo--vencido {
+    color: var(--fin-risco);
+    border-color: color-mix(in srgb, var(--fin-risco) 55%, transparent);
+    background: color-mix(in srgb, var(--fin-risco) 11%, transparent);
+  }
+  .fin-raiz .fin-selo--quitado {
+    color: var(--fin-ok);
+    border-color: color-mix(in srgb, var(--fin-ok) 50%, transparent);
+    background: color-mix(in srgb, var(--fin-ok) 10%, transparent);
+  }
+  .fin-raiz .fin-selo--cancelado {
+    color: var(--fin-texto-3);
+    border-style: dashed;
+  }
+
+  /* header de seção de formulário e sub-tabelas */
+  .fin-raiz .fin-secao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border-left: 3px solid var(--fin-teal-vivo);
+    background: color-mix(in srgb, var(--fin-petroleo) 60%, var(--fin-card));
+    font: 600 12px/1.2 var(--fin-font-texto);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-subcard {
+    border: 1px solid var(--fin-borda);
+    border-radius: 10px;
+    background: var(--fin-card-2);
+    padding: 10px;
+  }
+  .fin-raiz .fin-subtab {
+    width: 100%;
+    font-size: 12.5px;
+    border-collapse: collapse;
+  }
+  .fin-raiz .fin-subtab th {
+    padding: 6px 8px;
+    background: var(--fin-card-2);
+    color: var(--fin-texto-3);
+    font: 600 12px/1.2 var(--fin-font-texto);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .fin-raiz .fin-subtab td {
+    padding: 6px 8px;
+    border-top: 1px solid var(--fin-borda);
+    font-variant-numeric: tabular-nums;
+  }
+  .fin-raiz .fin-subtab-caixa {
+    overflow: hidden;
+    border: 1px solid var(--fin-borda);
+    border-radius: 10px;
+  }
+  .fin-raiz .fin-erro {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fin-risco);
+    font-size: 12.5px;
+  }
+
+  /* gaveta lateral (padrão de forms) e modal de confirmação */
+  .fin-raiz .fin-scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--fin-scrim);
+  }
+  .fin-raiz .fin-gaveta {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 460px);
+    background: var(--fin-card);
+    border-left: 1px solid var(--fin-fio);
+    box-shadow: -18px 0 40px -18px rgb(0 0 0 / 0.7);
+    animation: fin-gaveta-in 240ms var(--fin-ease) both;
+  }
+  .fin-raiz .fin-gaveta--larga {
+    width: min(100%, 580px);
+  }
+  .fin-raiz .fin-gaveta__cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--fin-borda);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fin-petroleo) 70%, var(--fin-card)),
+      var(--fin-card)
+    );
+  }
+  .fin-raiz .fin-gaveta__corpo {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    padding: 14px 16px;
+  }
+  .fin-raiz .fin-modal {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 420px);
+    border: 1px solid var(--fin-fio);
+    border-radius: var(--fin-raio);
+    background: var(--fin-card);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8);
+    animation: fin-rise 220ms var(--fin-ease) both;
+  }
+  /* FIN parte B: relatório de Contas a Pagar/Receber (modal largo; a janela MDI tem ~1316px úteis em 1366) */
+  .fin-raiz .fin-modal.fin-modal--larga {
+    width: min(100%, 1180px);
+    height: 100%;
+  }
+  .fin-raiz .fin-rel-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 0 0 10px;
+  }
+  /* ações da gaveta sempre visíveis: o rodapé gruda no fim da área rolável (a gaveta tem 14px/16px de respiro) */
+  .fin-raiz .fin-gaveta__rodape {
+    position: sticky;
+    bottom: -14px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px -16px -14px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--fin-borda);
+    background: var(--fin-card);
+  }
+  .fin-raiz .fin-rel.fin-rel--alinhada {
+    table-layout: fixed;
+  }
+  .fin-raiz .fin-rel.fin-rel--alinhada td,
+  .fin-raiz .fin-rel.fin-rel--alinhada th {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fin-raiz .fin-rel__grupo td {
+    padding: 7px 14px;
+    background: color-mix(in srgb, var(--fin-nevoa) 12%, var(--fin-card));
+    color: var(--fin-texto);
+    font: 700 12.5px/1.2 var(--fin-font-texto);
+    letter-spacing: 0.04em;
+  }
+  .fin-raiz .fin-rel__sub td {
+    background: var(--fin-card-2);
+    font-weight: 700;
+    border-top: 1px solid var(--fin-fio);
+  }
+  .fin-raiz .fin-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: var(--fin-raio-pilula);
+    border: 1px solid var(--fin-fio);
+    background: var(--fin-card-2);
+    color: var(--fin-texto);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.8);
+  }
+
+  /* grade: cabeçalho e linhas por situação (cor é complemento: o selo e o texto dizem a mesma coisa) */
+  .fin-raiz .fin-grade__cab {
+    background: var(--fin-card-2);
+    color: var(--fin-texto-3);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--fin-borda);
+  }
+  .fin-raiz .fin-linha--vencida > td:first-child {
+    box-shadow: inset 3px 0 0 var(--fin-risco);
+  }
+  .fin-raiz .fin-linha--esmaecida {
+    opacity: 0.55;
+  }
+
+  /* ───────────── fase 4: DRE, Fluxo de Caixa, Pagamentos Consolidado (e a folha de papel) ───────────── */
+
+  /* corpo rolável da janela com FOLGA para o dock flutuante do MDI (44px = pb-11, a mesma do Dashboard Hub) */
+  .fin-raiz .fin-corpo {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px 20px 44px;
+  }
+  .fin-raiz .fin-corpo--coluna {
+    display: flex;
+    flex-direction: column;
+  }
+  .fin-raiz .fin-folga-dock {
+    padding-bottom: 44px;
+  }
+  .fin-raiz .fin-kpi--rel {
+    padding: 8px 14px;
+  }
+  .fin-raiz .fin-selo--aviso {
+    color: var(--fin-aviso);
+    border-color: color-mix(in srgb, var(--fin-aviso) 55%, transparent);
+    background: color-mix(in srgb, var(--fin-aviso) 10%, transparent);
+  }
+
+  /* tabelas de relatório (demonstrativo com seções e subtotais; blocos por centro). Sem textura atrás de número. */
+  .fin-raiz .fin-rel-caixa {
+    overflow: hidden;
+    border: 1px solid var(--fin-borda);
+    border-radius: var(--fin-raio);
+    background: var(--fin-card);
+  }
+  .fin-raiz .fin-rel {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--fin-texto);
+  }
+  .fin-raiz .fin-rel th {
+    padding: 8px 14px;
+    background: var(--fin-card-2);
+    color: var(--fin-texto-3);
+    font: 600 12px/1.2 var(--fin-font-texto);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--fin-borda);
+  }
+  .fin-raiz .fin-rel td {
+    padding: 7px 14px;
+    border-top: 1px solid var(--fin-borda);
+  }
+  .fin-raiz .fin-rel tbody tr:first-child td {
+    border-top: 0;
+  }
+  .fin-raiz .fin-rel tbody tr:hover {
+    background: color-mix(in srgb, var(--fin-nevoa) 9%, transparent);
+  }
+  .fin-raiz .fin-rel__sec td {
+    padding: 6px 14px;
+    font: 700 12px/1.2 var(--fin-font-texto);
+    letter-spacing: 0.14em;
+  }
+  .fin-raiz .fin-rel__sec--ok td {
+    color: var(--fin-ok);
+    background: color-mix(in srgb, var(--fin-ok) 9%, var(--fin-card));
+  }
+  .fin-raiz .fin-rel__sec--risco td {
+    color: var(--fin-risco);
+    background: color-mix(in srgb, var(--fin-risco) 9%, var(--fin-card));
+  }
+  .fin-raiz .fin-rel__tot td {
+    font-weight: 700;
+    border-top: 2px solid var(--fin-fio);
+  }
+  .fin-raiz .fin-rel__tot--ok td {
+    color: var(--fin-ok);
+  }
+  .fin-raiz .fin-rel__tot--risco td {
+    color: var(--fin-risco);
+  }
+  .fin-raiz .fin-rel__res td {
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border-top: 3px solid currentColor;
+    background: color-mix(in srgb, currentColor 8%, var(--fin-card));
+  }
+  .fin-raiz .fin-rel-centro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 9px 14px;
+    background: var(--fin-card-2);
+    border-bottom: 1px solid var(--fin-borda);
+  }
+  /* total do fluxo = RODAPÉ da própria DbGrid (`DbGridCol.footer`): é uma linha da tabela, então acompanha as larguras
+     efetivas das colunas, inclusive as redimensionadas. */
+  .fin-raiz .fin-grade__rod td {
+    background: var(--fin-card-2);
+    border-top: 1px solid var(--fin-fio);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .fin-raiz .fin-rel-total__rot {
+    color: var(--fin-texto-3);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* gráfico do fluxo (SVG esticado + eixo em HTML ≥12px) */
+  .fin-raiz .fin-grafico {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: 96px auto;
+    column-gap: 8px;
+  }
+  .fin-raiz .fin-grafico__eixo {
+    position: relative;
+    color: var(--fin-texto-3);
+    font-size: 12px;
+    text-align: right;
+  }
+  .fin-raiz .fin-grafico__eixo > span {
+    position: absolute;
+    right: 0;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .fin-raiz .fin-grafico__svg {
+    width: 100%;
+    height: 100%;
+    border-left: 1px solid var(--fin-borda);
+  }
+  .fin-raiz .fin-grafico__x {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 2px;
+    color: var(--fin-texto-3);
+    font-size: 12px;
+  }
+  .fin-raiz .fin-leg {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    border-top: 3px solid currentColor;
+    border-radius: 2px;
+  }
+  .fin-raiz .fin-leg--ok {
+    color: var(--fin-ok);
+  }
+  .fin-raiz .fin-leg--risco {
+    color: var(--fin-risco);
+  }
+  .fin-raiz .fin-leg--aviso {
+    color: var(--fin-aviso);
+    border-top-style: dashed;
+  }
+
+  /* folha de PAPEL (impressão/PDF): só existe enquanto imprime; na tela fica escondida */
+  .fin-raiz.fin-impressao {
+    display: none;
+  }
+  .fin-raiz .fin-doc__cab {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--fin-petroleo);
+  }
+  .fin-raiz .fin-doc__empresa {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--fin-prata-fio-papel, #c9d3d3);
+  }
+  .fin-raiz .fin-doc__logo {
+    display: block;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background: #f8f8f8;
+  }
+  .fin-raiz .fin-doc__empresa-nome {
+    color: var(--fin-texto);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fin-raiz .fin-doc__empresa-cnpj {
+    color: var(--fin-texto-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fin-raiz .fin-doc__meta {
+    margin-top: 4px;
+    color: var(--fin-texto-3);
+    font-size: 12px;
+  }
+  .fin-raiz .fin-doc__kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .fin-raiz .fin-doc__bloco {
+    margin-bottom: 12px;
+  }
+
+  @media print {
+    /* "papel": a página inteira é o documento. O app (cromo, janelas MDI, dock) some; o portal fica. */
+    :root[data-fin-imprime],
+    :root[data-fin-imprime] body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #f8f8f8 !important;
+      color-scheme: light;
+    }
+    :root[data-fin-imprime] body > :not(.fin-impressao) {
+      display: none !important;
+    }
+    .fin-raiz.fin-impressao {
+      display: block;
+      padding: 0;
+      font-size: 13px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .fin-raiz.fin-impressao .fin-card {
+      background: var(--fin-card);
+      box-shadow: none;
+    }
+    .fin-raiz.fin-impressao .fin-rel td {
+      padding: 5px 8px;
+    }
+    .fin-raiz.fin-impressao .fin-rel th {
+      padding: 6px 8px;
+    }
+    .fin-raiz.fin-impressao .fin-rel tr,
+    .fin-raiz.fin-impressao .fin-card,
+    .fin-raiz.fin-impressao .fin-rel-centro {
+      break-inside: avoid;
+    }
+    .fin-raiz.fin-impressao .fin-rel thead {
+      display: table-header-group;
+    }
+    .fin-raiz.fin-impressao .fin-rel-caixa--bloco {
+      break-inside: auto;
+    }
+    .fin-raiz.fin-impressao .fin-grafico {
+      grid-template-rows: 150px auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fin-raiz .fin-gaveta,
+    .fin-raiz .fin-modal {
+      animation: none;
+    }
+  }
+}
+
+@keyframes fin-gaveta-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * FORA do @layer, de propósito: a DbGrid (compartilhada, não é do Financeiro) pinta com utilitários do Tailwind
+ * (seta e alça em vermelho da marca, hover branco, linha selecionada em --iris). A camada de utilitários vence a
+ * de componentes; só uma regra sem camada vence os utilitários. Tudo escopado em `.fin-raiz .fin-grade`.
+ */
+.fin-raiz .fin-grade table {
+  color: var(--fin-texto);
+}
+.fin-raiz .fin-grade thead svg {
+  color: var(--fin-nevoa);
+}
+.fin-raiz .fin-grade thead button:hover {
+  color: var(--fin-texto);
+}
+.fin-raiz .fin-grade thead [role="separator"]:hover {
+  background: color-mix(in srgb, var(--fin-nevoa) 55%, transparent);
+}
+.fin-raiz .fin-grade tbody tr {
+  border-top-color: var(--fin-borda);
+}
+.fin-raiz .fin-grade tbody tr:hover {
+  background: color-mix(in srgb, var(--fin-nevoa) 9%, transparent);
+}
+.fin-raiz .fin-grade tbody tr[aria-selected="true"] {
+  background: color-mix(in srgb, var(--fin-teal-vivo) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--fin-teal-vivo);
+}
+
+.fin-raiz .fin-kpi .fin-rotulo {
+  letter-spacing: 0.1em;
+}
+
+/*
+ * CADASTROS DO FINANCEIRO (parte A, 03/11/2026): CrudWindow com `tema="fin"` (Plano de Contas, Centro de Custo,
+ * Clientes e Fornecedores do Financeiro). Sem camada, de propósito: a ficha é o FormRenderer compartilhado, que
+ * pinta com utilitários do Tailwind e variáveis `--mdi-*`; só uma regra sem camada vence os utilitários.
+ * Tudo escopado em `.fin-raiz .fin-ficha` (só existe dentro da gaveta de cadastro do tema fin): o FormRenderer
+ * das outras janelas não muda.
+ */
+.fin-raiz .fin-ficha {
+  --mdi-janela: var(--fin-card);
+  --mdi-nav: var(--fin-bg-2);
+  --mdi-card: var(--fin-card-2);
+  --mdi-input: var(--fin-in-bg);
+  --mdi-borda: var(--fin-in-borda);
+  --mdi-hair: var(--fin-borda);
+  --mdi-banda-de: color-mix(in srgb, var(--fin-petroleo) 70%, var(--fin-card));
+  --mdi-banda-ate: color-mix(in srgb, var(--fin-petroleo) 40%, var(--fin-card));
+  --sh-red: var(--fin-teal-vivo);
+  --iris: var(--fin-nevoa);
+  --color-sh-red: var(--fin-teal-vivo);
+  --color-iris: var(--fin-nevoa);
+  color: var(--fin-texto);
+}
+.fin-raiz .fin-ficha .h-11 {
+  height: 36px;
+}
+.fin-raiz .fin-ficha input:focus,
+.fin-raiz .fin-ficha select:focus,
+.fin-raiz .fin-ficha textarea:focus {
+  border-color: var(--fin-in-foco);
+}
+.fin-raiz .fin-ficha [data-section] {
+  padding: 12px 16px;
+}
+.fin-raiz .fin-ficha [data-section] header h3 {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.fin-raiz .fin-ficha [data-section] header {
+  padding: 8px 12px;
+}
+.fin-raiz .fin-ficha [data-section] > div > div[class*="grid"] {
+  padding: 12px;
+  row-gap: 12px;
+}
+.fin-raiz .fin-ficha label {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.fin-raiz .fin-gaveta__corpo--ficha {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.fin-raiz .fin-ficha-sub {
+  flex: none;
+  padding: 6px 16px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--fin-borda);
+  background: var(--fin-bg-2);
+}
+/* rodapé da gaveta com FOLGA para o dock flutuante do MDI (44px, a mesma do Hub) */
+.fin-raiz .fin-ficha-rodape {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 52px;
+  border-top: 1px solid var(--fin-borda);
+  background: var(--fin-bg-2);
+}
+.fin-raiz .fin-kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--fin-fio);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: var(--fin-font-texto);
+  color: var(--fin-texto-2);
+}
+.fin-raiz .fin-contador {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--fin-raio-pilula);
+  white-space: nowrap;
+}
+
+/* ⓘ do saldo em aberto (FIN itens 1-2): dica curta que abre no foco/hover; não ocupa espaço e não cria rolagem */
+.fin-raiz .fin-info {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--fin-texto-2);
+  cursor: help;
+  vertical-align: middle;
+}
+.fin-raiz .fin-info:focus-visible {
+  outline: 2px solid var(--fin-teal-vivo);
+  outline-offset: 1px;
+}
+.fin-raiz .fin-info__dica {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 60;
+  width: 248px;
+  padding: 8px 10px;
+  border: 1px solid var(--fin-fio);
+  border-radius: 8px;
+  background: var(--fin-bg-2);
+  color: var(--fin-texto);
+  font: 400 12px/1.4 var(--fin-font-texto);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.fin-raiz .fin-info--dir .fin-info__dica {
+  right: -6px;
+}
+.fin-raiz .fin-info--esq .fin-info__dica {
+  left: -6px;
+}
+.fin-raiz .fin-info:hover .fin-info__dica,
+.fin-raiz .fin-info:focus .fin-info__dica,
+.fin-raiz .fin-info:focus-visible .fin-info__dica,
+.fin-raiz .fin-info[data-aberto="true"] .fin-info__dica {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ── FIN item 3 (03/11/2026): lançamento de várias contas (colar planilha) e baixa em lote ─────────────────────── */
+.fin-raiz .fin-lote-in {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 6px;
+  background: var(--fin-in-bg);
+  color: var(--fin-texto);
+  font: 400 12px/1.2 var(--fin-font-texto);
+}
+.fin-raiz .fin-lote-in:focus {
+  border-color: var(--fin-in-foco);
+  outline: none;
+}
+.fin-raiz .fin-lote-in[aria-invalid="true"] {
+  border-color: var(--fin-risco);
+}
+.fin-raiz .fin-lote-in.fin-lote-area {
+  height: auto;
+  padding: 8px 10px;
+  font: 400 12.5px/1.45 "JetBrains Mono", ui-monospace, monospace;
+  white-space: pre;
+  resize: vertical;
+}
+.fin-raiz .fin-lote-in::placeholder {
+  color: var(--fin-texto-3);
+}
+.fin-raiz .fin-lote-tab {
+  width: 1116px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+.fin-raiz .fin-lote-tab th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 4px;
+  background: var(--fin-card-2);
+  color: var(--fin-texto-3);
+  font: 600 12px/1.2 var(--fin-font-texto);
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.fin-raiz .fin-lote-tab th.text-right {
+  text-align: right;
+}
+.fin-raiz .fin-lote-tab td {
+  padding: 4px;
+  border-top: 1px solid var(--fin-borda);
+  vertical-align: middle;
+}
+.fin-raiz .fin-lote-tab tr[data-msg] td {
+  padding: 0 4px 6px 34px;
+  border-top: 0;
+}
+.fin-raiz .fin-lote-tab tr[data-erro="1"] td,
+.fin-raiz .fin-lote-tab tr[data-erro="1"] + tr[data-msg] td {
+  background: color-mix(in srgb, var(--fin-risco) 9%, transparent);
+}
+.fin-raiz .fin-lote-tab tr[data-dup="1"]:not([data-erro="1"]) td,
+.fin-raiz .fin-lote-tab tr[data-dup="1"]:not([data-erro="1"]) + tr[data-msg] td {
+  background: color-mix(in srgb, var(--fin-aviso) 9%, transparent);
+}
+.fin-raiz .fin-lote-rodape {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--fin-borda);
+  background: var(--fin-card);
+}
+.fin-raiz .fin-subtab tr[data-erro="1"] td {
+  background: color-mix(in srgb, var(--fin-risco) 9%, transparent);
+}

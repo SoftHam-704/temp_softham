@@ -1,0 +1,452 @@
+/*
+ * O painel do BI dentro da janela MDI (war game bi-janela-mdi, F3 — ESPELHO; F6 passo 6 — PELE "base IRIS").
+ *
+ * TUDO aqui mora sob `.bi-raiz`: nenhuma regra solta, nenhuma variável em :root. Os tokens são `--bi-*`: desde o passo 6
+ * da F6 eles APONTAM para os tokens do tema (`--chassis-*`, `--teal-*`, `--amber-*`, `--risk`, `--font-*`, definidos em
+ * `src/styles.css`); só ficam com valor próprio os tons sem equivalente no tema (violet, sky, steel e o contraste do
+ * projetor). O mapa token a token, com o porquê de cada decisão, está em docs/TEMA-BASE-IRIS.md (seção BI).
+ *
+ * O container de portal (`.bi-raiz.bi-portal`, anexado ao <body> pelo painel) recebe os mesmos tokens, para que os
+ * popovers que saem da janela tenham a pele certa sem vazar nada para as outras telas.
+ *
+ * `@layer components`: as utilidades do Tailwind continuam vencendo; e nada aqui vale fora do `.bi-raiz`.
+ * Fontes: as do tema (fontsource, dentro do pacote). A Plus Jakarta Sans auto-hospedada do repone-bi foi aposentada.
+ */
+
+@keyframes bi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bi-blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .bi-raiz {
+    --bi-radius: 0.875rem;
+    /* superfícies: o chassi de titânio do tema (o BI segue o app, que é escuro; a lente clara fica no tema projetor) */
+    --bi-canvas: color-mix(in oklab, var(--chassis-bg) 88%, black);
+    --bi-frame: var(--chassis-bg);
+    --bi-panel: color-mix(in oklab, var(--chassis-surface) 62%, var(--chassis-bg));
+    --bi-card-active: color-mix(in oklab, var(--chassis-surface) 80%, var(--chassis-border));
+    --bi-border-hover: color-mix(in oklab, var(--chassis-border) 62%, var(--chassis-muted));
+    --bi-background: color-mix(in oklab, var(--chassis-bg) 94%, black);
+    --bi-foreground: var(--chassis-text);
+    --bi-card: var(--chassis-surface);
+    --bi-card-foreground: var(--chassis-text);
+    --bi-popover: var(--chassis-surface);
+    --bi-popover-foreground: var(--chassis-text);
+    /* o acento do tema é o teal (ativo/ok); sobre ele o texto é o do chassi, escuro */
+    --bi-primary: var(--iris);
+    --bi-primary-foreground: var(--chassis-bg);
+    --bi-secondary: var(--bi-card-active);
+    --bi-secondary-foreground: var(--bi-muted-foreground);
+    --bi-muted: var(--chassis-border);
+    /* texto secundário: entre o texto do chassi e o `muted` do chassi */
+    --bi-muted-foreground: color-mix(in oklab, var(--chassis-text) 62%, var(--chassis-muted));
+    --bi-soft-foreground: var(--chassis-muted);
+    --bi-accent: var(--bi-card-active);
+    --bi-accent-foreground: var(--chassis-text);
+    --bi-destructive: var(--risk);
+    /* texto sobre o vermelho de risco: o do chassi (escuro) — o branco dava 3,6:1 */
+    --bi-destructive-foreground: var(--chassis-bg);
+    --bi-border: var(--chassis-border);
+    --bi-input: var(--chassis-border);
+    --bi-ring: var(--teal-glow);
+    /* séries e tons (os NOMES vêm do motor: --bi-cyan é a série PRINCIPAL; no tema, o teal). Sinais: teal = ok/ativo,
+       âmbar = atenção, vermelho = risco; o resto é paleta de dado (sem significado de alerta). */
+    --bi-cyan: var(--teal-glow);
+    --bi-teal: var(--teal-deep);
+    --bi-amber: var(--amber-glow);
+    --bi-ok: var(--teal-glow);
+    --bi-orange: var(--amber-deep);
+    --bi-danger: var(--risk);
+    /* sem equivalente no tema: ficam com o valor do BI aprovado */
+    --bi-violet: oklch(0.7217 0.1767 305.5);
+    --bi-sky: oklch(0.7535 0.139 232.66);
+    --bi-steel: oklch(0.5544 0.0407 257.42);
+    --bi-glass: oklch(1 0 0 / 0.03);
+    --bi-line: var(--chassis-border);
+    --bi-petrol: var(--bi-card-active);
+    --bi-analysis: color-mix(in oklab, var(--teal-glow) 10%, transparent);
+    /* brilho DESLIGADO por padrão (efeitos decorativos só com <html data-efeitos="on">, ver abaixo) */
+    --bi-glow: none;
+    --bi-glow-foco: 0 0 0 0 transparent;
+    --bi-card-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.55);
+    --bi-ease: var(--ease-iris, cubic-bezier(0.2, 0.8, 0.2, 1));
+    /* texto: Inter. Dado técnico (código de produto): JetBrains Mono. Títulos: Instrument Serif nas palavras (os números da pilha de exibição saem em Inter, ver `--font-display` em styles.css). */
+    --bi-font-sans: var(--font-sans, "Inter Variable", ui-sans-serif, system-ui, sans-serif);
+    --bi-font-tech: var(--font-mono, "JetBrains Mono Variable", ui-monospace, monospace);
+    /* D-BI-01 (Hamilton, 18/11/2026): o título do BI segue a IRIS aprovada e o Financeiro — uma família só (Inter).
+       A Instrument Serif saiu do BI; os números já eram Inter pela pilha "IRIS Numeros". */
+    --bi-font-display: var(--bi-font-sans);
+    /* Os números das tabelas e dos gráficos seguem em Inter com algarismos tabulares (Hamilton, 28/10/2026: uma família
+       só nos números; a serifa fica só nas PALAVRAS dos títulos (03/11: número de destaque também é Inter) e a mono só no dado técnico). */
+    --bi-font-mono: var(--bi-font-sans);
+
+    /* Os componentes compartilhados do RepOne (popover, command) leem os nomes do shadcn: dentro do painel, eles apontam
+       para a pele do BI. Só vale aqui dentro (e no portal): fora do `.bi-raiz` nada muda. */
+    --radius: var(--bi-radius);
+    --background: var(--bi-background);
+    --foreground: var(--bi-foreground);
+    --card: var(--bi-card);
+    --card-foreground: var(--bi-card-foreground);
+    --popover: var(--bi-popover);
+    --popover-foreground: var(--bi-popover-foreground);
+    --primary: var(--bi-primary);
+    --primary-foreground: var(--bi-primary-foreground);
+    --secondary: var(--bi-secondary);
+    --secondary-foreground: var(--bi-secondary-foreground);
+    --muted: var(--bi-muted);
+    --muted-foreground: var(--bi-muted-foreground);
+    --accent: var(--bi-accent);
+    --accent-foreground: var(--bi-accent-foreground);
+    --destructive: var(--bi-destructive);
+    --destructive-foreground: var(--bi-destructive-foreground);
+    --border: var(--bi-border);
+    --input: var(--bi-input);
+    --ring: var(--bi-ring);
+
+    /* SUPERFÍCIES POR SINAL (BI no padrão da IRIS aprovada, 18/11/2026 — war-games/bi-janela-mdi/outputs/fases/
+       BI-superficies-PLANO.md). Mesma lei da casca alpha.57 e mesmos valores do Financeiro (`fin-raiz.css`):
+       risco/atenção → PAPEL ou ESCURA · neutro/positivo → MARCA ou ESCURA · narrativa → MEIO-TOM.
+       Cada superfície traz o próprio texto, rótulo e SINAIS (o sinal muda de tom conforme o fundo, nunca de sentido).
+       Contraste de texto e sinal ≥ 4,5:1 em cada uma: teste `src/arquitetura/biSuperficies.test.ts`. */
+    --bi-sup-escura-fundo: #0c1214;
+    --bi-sup-escura-topo: color-mix(in srgb, #248ca3 10%, #0c1214);
+    --bi-sup-escura-texto: #eaf3f3;
+    --bi-sup-escura-rotulo: #8fa9a9;
+    --bi-sup-escura-texto-2: #b4c8c8;
+    --bi-sup-escura-borda: #2a3a3c;
+    --bi-sup-escura-ok: var(--bi-ok);
+    --bi-sup-escura-aviso: var(--bi-amber);
+    --bi-sup-escura-risco: var(--bi-danger);
+
+    --bi-sup-papel-fundo: #f8f8f8;
+    --bi-sup-papel-topo: #eef2f2;
+    --bi-sup-papel-texto: #07242c;
+    --bi-sup-papel-rotulo: #485858;
+    --bi-sup-papel-borda: #d3dcdc;
+    --bi-sup-papel-ok: var(--teal-ink);
+    --bi-sup-papel-aviso: var(--amber-ink);
+    --bi-sup-papel-risco: #b3261e;
+
+    /* MARCA: degradê petróleo → teal de marca. O fim (#017d97) é o ponto MAIS CLARO: o contraste se mede lá. Sinais
+       em BRANCO (vermelho/âmbar não têm contraste sobre teal); a seta diz a direção. Nunca recebe bloco de risco. */
+    --bi-sup-marca-fundo: #033745;
+    --bi-sup-marca-topo: #017d97;
+    --bi-sup-marca-texto: #ffffff;
+    --bi-sup-marca-rotulo: #ffffff;
+    --bi-sup-marca-borda: #017d97;
+    --bi-sup-marca-ok: #ffffff;
+    --bi-sup-marca-aviso: #ffffff;
+    --bi-sup-marca-risco: #ffffff;
+
+    /* MEIO-TOM: fundo escuro liso sob o texto; os pontos (de #eaf3f3 a #248ca3) ficam num canto, nunca atrás de texto. */
+    --bi-sup-meiotom-fundo: #0c1214;
+    --bi-sup-meiotom-topo: #0c1214;
+    --bi-sup-meiotom-texto: #eaf3f3;
+    --bi-sup-meiotom-rotulo: #8fa9a9;
+    --bi-sup-meiotom-texto-2: #b4c8c8;
+    --bi-sup-meiotom-borda: #2a3a3c;
+    --bi-sup-meiotom-ok: var(--bi-ok);
+    --bi-sup-meiotom-aviso: var(--bi-amber);
+    --bi-sup-meiotom-risco: var(--bi-danger);
+    --bi-sup-meiotom-ponto-de: #eaf3f3;
+    --bi-sup-meiotom-ponto-ate: #248ca3;
+
+    /* Cabeçalho da aba: o hero do Financeiro (névoa → petróleo → abismo). */
+    --bi-sup-hero-de: color-mix(in srgb, #5b969c 30%, #033745);
+    --bi-sup-hero-meio: #194955;
+    --bi-sup-hero-ate: #041113;
+
+    font-family: var(--bi-font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--bi-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Efeitos decorativos: DESLIGADOS por padrão; só com <html data-efeitos="on"> (mesmo interruptor do resto do app). */
+  :root[data-efeitos="on"] .bi-raiz {
+    --bi-glow: 0 0 20px -4px color-mix(in oklab, var(--teal-glow) 30%, transparent);
+    --bi-glow-foco: 0 0 22px color-mix(in oklab, var(--teal-glow) 30%, transparent);
+  }
+
+  /* Tema PROJETOR (alto contraste): mesmas variáveis, fundo claro — a lente clara do tema (`--optic-*`, `--teal-ink`,
+     `--amber-ink`). Onde o tema não chega ao contraste do projetor (bordas, vermelho), o valor próprio fica. */
+  .bi-raiz[data-tema="projetor"] {
+    color-scheme: light;
+    --bi-canvas: var(--optic-canvas);
+    --bi-frame: var(--optic-sidebar);
+    --bi-panel: var(--optic-pure);
+    --bi-card-active: var(--optic-canvas);
+    --bi-border-hover: #475569;
+    --bi-background: var(--optic-pure);
+    --bi-foreground: var(--optic-text);
+    --bi-card: var(--optic-pure);
+    --bi-card-foreground: var(--optic-text);
+    --bi-popover: var(--optic-pure);
+    --bi-popover-foreground: var(--optic-text);
+    --bi-primary: var(--teal-ink);
+    --bi-primary-foreground: #ffffff;
+    --bi-secondary: var(--optic-canvas);
+    --bi-secondary-foreground: var(--optic-secondary);
+    --bi-muted: var(--optic-border);
+    --bi-muted-foreground: var(--optic-secondary);
+    --bi-soft-foreground: var(--optic-muted);
+    --bi-accent: var(--optic-canvas);
+    --bi-accent-foreground: var(--optic-text);
+    --bi-destructive: #8f1212;
+    --bi-destructive-foreground: #ffffff;
+    --bi-border: #64748b;
+    --bi-input: #64748b;
+    --bi-ring: var(--teal-ink);
+    --bi-cyan: var(--teal-ink);
+    --bi-teal: var(--teal-deep);
+    --bi-amber: var(--amber-ink);
+    --bi-ok: var(--teal-ink);
+    --bi-violet: #6d28d9;
+    --bi-orange: var(--amber-ink);
+    --bi-danger: #8f1212;
+    --bi-sky: #0369a1;
+    --bi-steel: #64748b;
+    --bi-glass: transparent;
+    --bi-line: #64748b;
+    --bi-petrol: var(--optic-border);
+    --bi-analysis: color-mix(in oklab, var(--teal-ink) 10%, transparent);
+    --bi-glow: none;
+    --bi-glow-foco: 0 0 0 0 transparent;
+    --bi-card-shadow: 0 1px 2px rgb(11 18 32 / 0.2);
+
+    /* D-BI-03 (Hamilton, 18/11/2026): o projetor NÃO entra no mosaico. As 4 superfícies colapsam no cartão claro de
+       alto contraste do projetor, com os sinais escuros dele; o teste exige que TODO --bi-sup-* seja sobrescrito aqui. */
+    --bi-sup-escura-fundo: var(--optic-pure);
+    --bi-sup-escura-topo: var(--optic-pure);
+    --bi-sup-escura-texto: var(--optic-text);
+    --bi-sup-escura-rotulo: var(--optic-secondary);
+    --bi-sup-escura-texto-2: var(--optic-secondary);
+    --bi-sup-escura-borda: #64748b;
+    --bi-sup-escura-ok: var(--teal-ink);
+    --bi-sup-escura-aviso: var(--amber-ink);
+    --bi-sup-escura-risco: #8f1212;
+    --bi-sup-papel-fundo: var(--optic-pure);
+    --bi-sup-papel-topo: var(--optic-pure);
+    --bi-sup-papel-texto: var(--optic-text);
+    --bi-sup-papel-rotulo: var(--optic-secondary);
+    --bi-sup-papel-borda: #64748b;
+    --bi-sup-papel-ok: var(--teal-ink);
+    --bi-sup-papel-aviso: var(--amber-ink);
+    --bi-sup-papel-risco: #8f1212;
+    --bi-sup-marca-fundo: var(--optic-pure);
+    --bi-sup-marca-topo: var(--optic-pure);
+    --bi-sup-marca-texto: var(--optic-text);
+    --bi-sup-marca-rotulo: var(--optic-secondary);
+    --bi-sup-marca-borda: #64748b;
+    --bi-sup-marca-ok: var(--teal-ink);
+    --bi-sup-marca-aviso: var(--amber-ink);
+    --bi-sup-marca-risco: #8f1212;
+    --bi-sup-meiotom-fundo: var(--optic-pure);
+    --bi-sup-meiotom-topo: var(--optic-pure);
+    --bi-sup-meiotom-texto: var(--optic-text);
+    --bi-sup-meiotom-rotulo: var(--optic-secondary);
+    --bi-sup-meiotom-texto-2: var(--optic-secondary);
+    --bi-sup-meiotom-borda: #64748b;
+    --bi-sup-meiotom-ok: var(--teal-ink);
+    --bi-sup-meiotom-aviso: var(--amber-ink);
+    --bi-sup-meiotom-risco: #8f1212;
+    --bi-sup-meiotom-ponto-de: transparent;
+    --bi-sup-meiotom-ponto-ate: transparent;
+    --bi-sup-hero-de: var(--optic-pure);
+    --bi-sup-hero-meio: var(--optic-pure);
+    --bi-sup-hero-ate: var(--optic-pure);
+  }
+
+  /* O portal não ocupa espaço: só carrega os tokens para quem sai da janela (popovers). */
+  .bi-raiz.bi-portal {
+    display: contents;
+  }
+
+  .bi-raiz * {
+    border-color: var(--bi-border);
+    scrollbar-width: none;
+  }
+  .bi-raiz *::-webkit-scrollbar {
+    display: none;
+  }
+  .bi-raiz :focus-visible {
+    outline: 2px solid var(--bi-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Superfícies SÓLIDAS do espelho (nomes herdados do repone-bi; escopados). */
+  .bi-raiz .glass-card {
+    background: var(--bi-card);
+    border: 1px solid var(--bi-line);
+    box-shadow: var(--bi-card-shadow);
+  }
+  .bi-raiz .glass-card:hover {
+    border-color: var(--bi-border-hover);
+  }
+  .bi-raiz .glass-card-active {
+    background: var(--bi-card-active);
+    border: 1px solid var(--bi-primary);
+    box-shadow: var(--bi-glow);
+  }
+  .bi-raiz .glass-panel {
+    background: var(--bi-panel);
+    border: 1px solid var(--bi-line);
+  }
+  .bi-raiz .glow {
+    box-shadow: var(--bi-glow);
+  }
+  .bi-raiz .num {
+    font-family: var(--bi-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Títulos e números de destaque: serifa do tema (só peso 400 — a fonte não tem negrito). */
+  .bi-raiz .bi-display {
+    font-family: var(--bi-font-display);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+  /* Dado técnico (código de produto, SKU): mono do tema, algarismos de largura igual. */
+  .bi-raiz .bi-tech {
+    font-family: var(--bi-font-tech);
+    font-variant-numeric: tabular-nums;
+  }
+  .bi-raiz .rise {
+    animation: bi-rise 320ms var(--bi-ease) both;
+  }
+  .bi-raiz .dot-blink {
+    animation: bi-blink 1.2s infinite;
+  }
+
+  /* ── SUPERFÍCIES POR SINAL (F3). O cartão marca `data-superficie` (decidido por `canvas/superficies.ts`) e aqui os
+     tokens do BI são TROCADOS só dentro dele: todo o conteúdo pinta por `T.*` → `--bi-*`, então texto, rótulos,
+     sinais e bordas acompanham sem reescrever widget. O fundo vai em `--bi-sup-bg` (o cartão usa
+     `var(--bi-sup-bg, var(--bi-card))`). No projetor os `--bi-sup-*` colapsam no cartão claro (D-BI-03). ── */
+  .bi-raiz [data-superficie="escura"] {
+    --bi-card: var(--bi-sup-escura-fundo);
+    /* texto na escala do Financeiro: principal, secundário (#b4c8c8) e rótulo/eixo */
+    --bi-foreground: var(--bi-sup-escura-texto);
+    --bi-card-foreground: var(--bi-sup-escura-texto);
+    --bi-muted-foreground: var(--bi-sup-escura-texto-2);
+    --bi-soft-foreground: var(--bi-sup-escura-rotulo);
+    --bi-sup-bg: linear-gradient(
+      180deg,
+      var(--bi-sup-escura-topo) 0%,
+      var(--bi-sup-escura-fundo) 62%
+    );
+    --bi-line: var(--bi-sup-escura-borda);
+    --bi-border: var(--bi-sup-escura-borda);
+  }
+  .bi-raiz [data-superficie="papel"] {
+    --bi-card: var(--bi-sup-papel-fundo);
+    --bi-sup-bg: linear-gradient(
+      180deg,
+      var(--bi-sup-papel-topo) 0%,
+      var(--bi-sup-papel-fundo) 62%
+    );
+    --bi-foreground: var(--bi-sup-papel-texto);
+    --bi-card-foreground: var(--bi-sup-papel-texto);
+    --bi-muted-foreground: var(--bi-sup-papel-rotulo);
+    --bi-soft-foreground: var(--bi-sup-papel-rotulo);
+    --bi-line: var(--bi-sup-papel-borda);
+    --bi-border: var(--bi-sup-papel-borda);
+    --bi-muted: var(--bi-sup-papel-borda);
+    --bi-primary: var(--bi-sup-papel-ok);
+    --bi-cyan: var(--bi-sup-papel-ok);
+    --bi-ok: var(--bi-sup-papel-ok);
+    --bi-amber: var(--bi-sup-papel-aviso);
+    --bi-orange: var(--bi-sup-papel-aviso);
+    --bi-danger: var(--bi-sup-papel-risco);
+    --bi-destructive: var(--bi-sup-papel-risco);
+    /* tons de série/apoio do motor (muted = steel, teal, violeta, céu): sem isto o cinza-azulado do tema escuro vazava. */
+    --bi-steel: var(--bi-sup-papel-rotulo);
+    --bi-teal: var(--bi-sup-papel-ok);
+    --bi-violet: #6d28d9;
+    --bi-sky: #0369a1;
+    color-scheme: light;
+  }
+  .bi-raiz [data-superficie="marca"] {
+    --bi-card: var(--bi-sup-marca-fundo);
+    --bi-sup-bg: linear-gradient(
+      160deg,
+      var(--bi-sup-marca-fundo) 0%,
+      var(--bi-sup-marca-topo) 100%
+    );
+    --bi-foreground: var(--bi-sup-marca-texto);
+    --bi-card-foreground: var(--bi-sup-marca-texto);
+    --bi-muted-foreground: var(--bi-sup-marca-rotulo);
+    --bi-soft-foreground: var(--bi-sup-marca-rotulo);
+    --bi-line: var(--bi-sup-marca-borda);
+    --bi-border: var(--bi-sup-marca-borda);
+    --bi-muted: color-mix(in srgb, var(--bi-sup-marca-texto) 30%, transparent);
+    --bi-primary: var(--bi-sup-marca-texto);
+    --bi-cyan: var(--bi-sup-marca-texto);
+    --bi-ok: var(--bi-sup-marca-ok);
+    --bi-amber: var(--bi-sup-marca-aviso);
+    --bi-orange: var(--bi-sup-marca-aviso);
+    --bi-danger: var(--bi-sup-marca-risco);
+    --bi-destructive: var(--bi-sup-marca-risco);
+    /* sobre teal só o branco passa 4,5:1 (#ffffff × #017d97 = 4,79): todo tom de apoio vira o texto. */
+    --bi-steel: var(--bi-sup-marca-texto);
+    --bi-teal: var(--bi-sup-marca-texto);
+    --bi-violet: var(--bi-sup-marca-texto);
+    --bi-sky: var(--bi-sup-marca-texto);
+  }
+  .bi-raiz [data-superficie="meiotom"] {
+    --bi-card: var(--bi-sup-meiotom-fundo);
+    --bi-foreground: var(--bi-sup-meiotom-texto);
+    --bi-card-foreground: var(--bi-sup-meiotom-texto);
+    --bi-muted-foreground: var(--bi-sup-meiotom-texto-2);
+    --bi-soft-foreground: var(--bi-sup-meiotom-rotulo);
+    --bi-sup-bg: var(--bi-sup-meiotom-fundo);
+    --bi-line: var(--bi-sup-meiotom-borda);
+    --bi-border: var(--bi-sup-meiotom-borda);
+  }
+  /* Os pontos do meio-tom: só no canto superior direito, esmaecendo; nunca atrás de texto (o texto fica à esquerda). */
+  .bi-raiz [data-superficie="meiotom"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45%;
+    height: 70%;
+    pointer-events: none;
+    border-top-right-radius: inherit;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--bi-sup-meiotom-ponto-ate) 70%, var(--bi-sup-meiotom-ponto-de)) 1px,
+      transparent 1.5px
+    );
+    background-size: 12px 12px;
+    opacity: 0.55;
+    mask-image: linear-gradient(225deg, #000 0%, transparent 70%);
+    -webkit-mask-image: linear-gradient(225deg, #000 0%, transparent 70%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bi-raiz *,
+    .bi-raiz *::before,
+    .bi-raiz *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}

@@ -1,0 +1,1012 @@
+/*
+ * IDENTIDADE DO PEDIDO (`.ped-raiz`) — F8 etapa 1 do war-game pedido-insert-edit (S-20/S-21).
+ *
+ * SÓ A PELE: estrutura visual e estados. Nenhuma regra de negócio, nenhuma conta de preço (o servidor calcula;
+ * a tela só MOSTRA). Análogo ao `.fin-raiz` do Financeiro (docs/TEMA-FINANCEIRO.md), mas com a leitura do tema
+ * "base IRIS": chassi escuro de titânio, sinais teal (ok/ativo) e âmbar (alerta), vermelho = risco.
+ *
+ * TUDO mora sob `.ped-raiz`: nenhuma regra solta, nenhuma variável em :root (teste de arquitetura em
+ * `src/arquitetura/identidadePedido.test.ts`). Tokens `--ped-*`; onde o tema tem equivalente (curva de animação,
+ * pilhas de fonte, sinal de risco) eles APONTAM para ele. Fontes: as do pacote (Inter / "IRIS Numeros"), nada de CDN.
+ * Serifa só nas palavras dos títulos; NÚMEROS sempre em Inter, tabulares. Nada abaixo de 12px.
+ * Movimento: só transform/opacity, curva oficial, ≤ 350ms, desligado com prefers-reduced-motion.
+ */
+
+@keyframes ped-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ped-pulso {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@layer components {
+  .ped-raiz {
+    /* ── paleta PETRÓLEO do Financeiro (decisão do Hamilton, 06/11/2026; mesmos valores de `.fin-raiz`, docs/TEMA-FINANCEIRO.md) ── */
+    --ped-petroleo: #033745;
+    --ped-petroleo-2: #194955;
+    --ped-teal-marca: #017d97;
+    --ped-nevoa: #5b969c;
+
+    /* ── superfícies (abismo/cartão com pitada de teal; nunca neutro puro) ── */
+    --ped-bg: #041113;
+    --ped-bg-2: #081818;
+    --ped-card: #0c1214;
+    --ped-card-2: #0f1a1d;
+    --ped-borda: #2a3a3c;
+    --ped-fio: #485858;
+
+    /* ── texto ── */
+    --ped-texto: #eaf3f3;
+    --ped-texto-2: #b4c8c8;
+    --ped-texto-3: #8fa9a9;
+
+    /* ── 3 cores em superfícies alternadas (petróleo escuro · teal vivo · claro), referência de marca do Hamilton ── */
+    --ped-teal-vivo: #0d7b90;
+    --ped-teal-vivo-2: #0a6277;
+    --ped-claro: #f4f9f9;
+    --ped-claro-2: #e3eef0;
+    --ped-claro-borda: #c3d8db;
+    --ped-claro-fio: #6b8c93;
+    --ped-tinta: #07242c;
+    --ped-tinta-2: #2c4a50;
+    --ped-tinta-3: #485858;
+    --ped-acento-claro: #01627a;
+    --ped-sobre-teal: #f6fbfc;
+    --ped-pilula: #f2f9fa;
+
+    /* ── chips-pílula (claro e escuro) e sinais sobre superfície clara ── */
+    --ped-chip-claro-bg: #dff3f0;
+    --ped-chip-claro-txt: #0a4a44;
+    --ped-chip-neutro-bg: #dbe9ea;
+    --ped-chip-escuro-bg: #194955;
+    --ped-ok-claro: #0b6b62;
+    --ped-ok-claro-fundo: #d9f0ec;
+    --ped-aviso-claro: #7a4f00;
+    --ped-aviso-claro-fundo: #fbeccc;
+
+    /* ── acento de marca (névoa) e ação (teal de marca) ── */
+    --ped-acento: var(--ped-nevoa);
+    --ped-acao: var(--ped-teal-marca);
+    --ped-acao-texto: var(--ped-sobre-teal);
+
+    /* ── sinais: teal = ok · âmbar = alerta · vermelho = risco (SINAIS, não decoração) ── */
+    --ped-teal: #4fb3a6;
+    --ped-teal-fundo: #033745;
+    --ped-aviso: #e0a93b;
+    --ped-aviso-fundo: #3a2c0c;
+    --ped-risco: var(--risk);
+
+    /* ── campos ── */
+    --ped-in-bg: #0a1517;
+    --ped-in-borda: #5f7a7a;
+    --ped-in-foco: var(--ped-acento);
+    --ped-in-h: 32px;
+    --ped-scrim: rgb(0 8 9 / 0.62);
+
+    /* ── tipografia ── */
+    --ped-font-titulo: var(--font-display);
+    --ped-font-texto: var(--font-sans);
+    --ped-font-dado: var(--font-mono);
+
+    /* ── forma e movimento ── */
+    --ped-raio: 12px;
+    --ped-raio-pilula: 999px;
+    --ped-ease: var(--ease-iris, cubic-bezier(0.2, 0.8, 0.2, 1));
+
+    background: var(--ped-bg);
+    color: var(--ped-texto);
+    font-family: var(--ped-font-texto);
+    font-size: 13px;
+  }
+
+  /* ───────────── casca: título + faixa de estado + corpo ───────────── */
+
+  .ped-raiz .ped-janela {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .ped-raiz .ped-topo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: none;
+    height: 44px;
+    padding: 0 16px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ped-nevoa) 22%, var(--ped-petroleo)) 0%,
+      var(--ped-petroleo) 100%
+    );
+    border-bottom: 1px solid var(--ped-fio);
+  }
+  .ped-raiz .ped-titulo {
+    font-family: var(--ped-font-titulo);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-titulo b {
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-topo__numero {
+    font: 600 12px/1 var(--ped-font-dado);
+    color: var(--ped-texto-3);
+    letter-spacing: 0.02em;
+  }
+  .ped-raiz .ped-topo__acoes {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ped-raiz .ped-corpo {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 0;
+  }
+  .ped-raiz .ped-miolo {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 16px 44px; /* 44px = folga do dock flutuante do MDI */
+    overflow: auto;
+  }
+
+  /* ───────────── pílula, rótulo, selo de estado ───────────── */
+
+  .ped-raiz .ped-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: var(--ped-raio-pilula);
+    border: 1px solid var(--ped-fio);
+    background: transparent;
+    color: var(--ped-texto);
+    font: 600 12.5px/1 var(--ped-font-texto);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ped-ease),
+      background-color 160ms var(--ped-ease);
+  }
+  .ped-raiz .ped-pill:hover {
+    transform: translateY(-1px);
+  }
+  .ped-raiz .ped-pill:focus-visible,
+  .ped-raiz .ped-nav__item:focus-visible,
+  .ped-raiz .ped-campo__in:focus-visible {
+    outline: 2px solid var(--ped-acento);
+    outline-offset: 2px;
+  }
+  .ped-raiz .ped-pill--cheia {
+    background: var(--ped-acao);
+    border-color: var(--ped-acao);
+    color: var(--ped-acao-texto);
+  }
+  .ped-raiz .ped-pill:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .ped-raiz .ped-rotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px/1.2 var(--ped-font-texto);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ped-texto-3);
+  }
+
+  .ped-raiz .ped-selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--ped-raio-pilula);
+    border: 1px solid var(--ped-borda);
+    font: 600 12px/1 var(--ped-font-texto);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    background: var(--ped-card-2);
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-selo--ok {
+    background: var(--ped-teal-fundo);
+    border-color: color-mix(in srgb, var(--ped-teal) 45%, transparent);
+    color: var(--ped-teal);
+  }
+  .ped-raiz .ped-selo--aviso {
+    background: var(--ped-aviso-fundo);
+    border-color: color-mix(in srgb, var(--ped-aviso) 45%, transparent);
+    color: var(--ped-aviso);
+  }
+
+  /* ───────────── faixa de aviso / estado do rascunho ───────────── */
+
+  .ped-raiz .ped-faixa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    min-height: 32px;
+    padding: 4px 16px;
+    border-bottom: 1px solid var(--ped-borda);
+    background: var(--ped-bg-2);
+    color: var(--ped-texto-2);
+    font-size: 12.5px;
+  }
+  .ped-raiz .ped-faixa--ok {
+    background: color-mix(in srgb, var(--ped-teal-fundo) 70%, var(--ped-bg));
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-faixa--aviso {
+    background: var(--ped-aviso-fundo);
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-faixa--risco {
+    background: color-mix(in srgb, var(--ped-risco) 18%, var(--ped-bg));
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-faixa__icone {
+    flex: none;
+  }
+  .ped-raiz .ped-faixa--ok .ped-faixa__icone {
+    color: var(--ped-teal);
+  }
+  .ped-raiz .ped-faixa--aviso .ped-faixa__icone {
+    color: var(--ped-aviso);
+  }
+  .ped-raiz .ped-faixa--risco .ped-faixa__icone {
+    color: var(--ped-risco);
+  }
+  .ped-raiz .ped-faixa__acoes {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+  .ped-raiz .ped-ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ped-aviso);
+    flex: none;
+  }
+  .ped-raiz .ped-ponto--vivo {
+    background: var(--ped-teal);
+    animation: ped-pulso 1400ms var(--ped-ease) infinite;
+  }
+
+  /* ───────────── navegação por seções (numerada, sticky) ───────────── */
+
+  .ped-raiz .ped-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 8px;
+    background: var(--ped-bg-2);
+    border-right: 1px solid var(--ped-borda);
+  }
+  .ped-raiz .ped-nav__item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 8px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ped-texto-2);
+    font: 600 12.5px/1.2 var(--ped-font-texto);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 160ms var(--ped-ease);
+  }
+  .ped-raiz .ped-nav__item:hover {
+    background: color-mix(in srgb, var(--ped-acento) 8%, transparent);
+  }
+  .ped-raiz .ped-nav__item[aria-current="true"] {
+    background: var(--ped-petroleo);
+    border-color: var(--ped-petroleo-2);
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-nav__n {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--ped-fio);
+    font: 600 12px/1 var(--ped-font-texto);
+    font-variant-numeric: tabular-nums;
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-nav__item[aria-current="true"] .ped-nav__n {
+    background: var(--ped-acao);
+    border-color: var(--ped-acao);
+    color: var(--ped-acao-texto);
+  }
+
+  /* ───────────── seção (cartão com header destacado) ───────────── */
+
+  .ped-raiz .ped-secao {
+    flex: none;
+    background: var(--ped-card);
+    border: 1px solid var(--ped-borda);
+    border-radius: var(--ped-raio);
+    overflow: hidden;
+    animation: ped-rise 280ms var(--ped-ease) both;
+  }
+  .ped-raiz .ped-secao--cresce {
+    flex: 1 1 0%;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ped-raiz .ped-secao:focus-within {
+    border-color: var(--ped-fio);
+  }
+  .ped-raiz .ped-secao__cab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    height: 30px;
+    padding: 0 12px;
+    background: var(--ped-petroleo);
+    border-bottom: 1px solid var(--ped-petroleo-2);
+  }
+  .ped-raiz .ped-secao__cab h2 {
+    margin: 0;
+    font: 700 12px/1 var(--ped-font-texto);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-secao__cab .ped-secao__dica {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-secao__corpo {
+    padding: 8px 12px;
+  }
+
+  /* ───────────── cabeçalho do pedido: cliente / indústria ───────────── */
+
+  .ped-raiz .ped-cab {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    gap: 10px 14px;
+  }
+  .ped-raiz .ped-parte {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ped-raiz .ped-parte__nome {
+    font: 700 17px/1.2 var(--ped-font-texto);
+    color: var(--ped-texto);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ped-raiz .ped-parte__sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ped-texto-2);
+    min-width: 0;
+  }
+  .ped-raiz .ped-parte__sub > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* campos de formulário */
+  .ped-raiz .ped-campos {
+    display: grid;
+    grid-template-columns: repeat(var(--ped-colunas, 4), minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+  .ped-raiz .ped-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .ped-raiz .ped-campo__rot {
+    font: 600 12px/1.2 var(--ped-font-texto);
+    color: var(--ped-texto-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ped-raiz .ped-campo__caixa {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .ped-raiz .ped-campo__in {
+    width: 100%;
+    height: var(--ped-in-h);
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ped-in-borda);
+    background: var(--ped-in-bg);
+    color: var(--ped-texto);
+    font: 500 13px/1 var(--ped-font-texto);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  .ped-raiz .ped-campo__in:focus {
+    border-color: var(--ped-in-foco);
+  }
+  .ped-raiz .ped-campo__in[readonly] {
+    background: var(--ped-bg-2);
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-campo__in--num {
+    text-align: right;
+    padding-right: 24px;
+  }
+  .ped-raiz .ped-campo__sufixo {
+    position: absolute;
+    right: 9px;
+    font: 600 12px/1 var(--ped-font-texto);
+    color: var(--ped-texto-3);
+    pointer-events: none;
+  }
+
+  /* ───────────── linha de descontos D1..D9 (uma linha só) ───────────── */
+
+  .ped-raiz .ped-descontos {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ped-raiz .ped-descontos .ped-campo__in {
+    padding-left: 6px;
+  }
+  .ped-raiz .ped-descontos-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* linha própria, rótulo ao lado do campo (economiza a altura de um rótulo em 689px) */
+  .ped-raiz .ped-descontos--extras {
+    grid-template-columns: repeat(2, minmax(0, 210px));
+    gap: 6px 24px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--ped-borda);
+  }
+  .ped-raiz .ped-descontos--extras .ped-campo {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .ped-raiz .ped-descontos--extras .ped-campo__rot {
+    flex: none;
+    overflow: visible;
+  }
+  .ped-raiz .ped-descontos--extras .ped-campo__caixa {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  /* ───────────── grade de itens (DbGrid dentro de moldura) ───────────── */
+
+  .ped-raiz .ped-grade {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ped-raiz .ped-grade__cab {
+    background: var(--ped-card-2);
+    color: var(--ped-texto-3);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--ped-borda);
+  }
+  .ped-raiz .ped-grade__rod td {
+    background: var(--ped-card-2);
+    border-top: 1px solid var(--ped-fio);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ped-raiz .ped-cod {
+    font: 600 12px/1 var(--ped-font-dado);
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-num {
+    font-family: var(--ped-font-texto);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  /* chips-pílula: ESCURO (Bruto), CLARO teal (Líquido = final, não desconta), CLARO neutro (Especial) */
+  .ped-raiz .ped-camada {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: var(--ped-raio-pilula);
+    border: 1px solid var(--ped-chip-escuro-bg);
+    font: 600 12px/1 var(--ped-font-texto);
+    color: var(--ped-texto);
+    background: var(--ped-chip-escuro-bg);
+  }
+  .ped-raiz .ped-camada--menor {
+    background: var(--ped-chip-claro-bg);
+    border-color: var(--ped-chip-claro-bg);
+    color: var(--ped-chip-claro-txt);
+  }
+  .ped-raiz .ped-camada--especial {
+    background: var(--ped-chip-neutro-bg);
+    border-color: var(--ped-chip-neutro-bg);
+    color: var(--ped-tinta);
+  }
+
+  /* ───────────── rodapé de totais ───────────── */
+
+  .ped-raiz .ped-totais {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr);
+    flex: none;
+    background: var(--ped-card);
+    border: 1px solid var(--ped-borda);
+    border-radius: var(--ped-raio);
+    overflow: hidden;
+  }
+  .ped-raiz .ped-total {
+    padding: 6px 14px;
+    border-right: 1px solid var(--ped-borda);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .ped-raiz .ped-total:last-child {
+    border-right: 0;
+  }
+  .ped-raiz .ped-total__rot {
+    font: 600 12px/1.2 var(--ped-font-texto);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ped-texto-3);
+  }
+  .ped-raiz .ped-total__valor {
+    font: 700 16px/1.1 var(--ped-font-texto);
+    font-variant-numeric: tabular-nums;
+    color: var(--ped-texto);
+  }
+  /* o total é o clímax da tela: único bloco em teal vivo cheio */
+  .ped-raiz .ped-total--destaque {
+    background: linear-gradient(180deg, var(--ped-teal-vivo), var(--ped-teal-vivo-2));
+    --ped-texto-3: var(--ped-sobre-teal);
+  }
+  .ped-raiz .ped-total--destaque .ped-total__valor {
+    font-size: 22px;
+    color: var(--ped-sobre-teal);
+  }
+
+  /* ───────────── superfícies por seção (alternadas) ─────────────
+     Re-escopam os tokens DENTRO da seção: campos, rótulos, selos e chips se adaptam sozinhos. */
+
+  /* CLARA (cabeçalho do pedido, totais): leitura de documento; texto escuro */
+  .ped-raiz .ped-secao--claro,
+  .ped-raiz .ped-totais {
+    --ped-card: var(--ped-claro);
+    --ped-card-2: var(--ped-claro-2);
+    --ped-borda: var(--ped-claro-borda);
+    --ped-fio: var(--ped-claro-fio);
+    --ped-texto: var(--ped-tinta);
+    --ped-texto-2: var(--ped-tinta-2);
+    --ped-texto-3: var(--ped-tinta-3);
+    --ped-acento: var(--ped-acento-claro);
+    --ped-in-bg: var(--ped-pilula);
+    --ped-in-borda: var(--ped-claro-fio);
+    --ped-teal: var(--ped-ok-claro);
+    --ped-teal-fundo: var(--ped-ok-claro-fundo);
+    --ped-aviso: var(--ped-aviso-claro);
+    --ped-aviso-fundo: var(--ped-aviso-claro-fundo);
+  }
+  .ped-raiz .ped-secao--claro .ped-secao__cab {
+    background: var(--ped-claro-2);
+    border-bottom: 1px solid var(--ped-claro-borda);
+  }
+  .ped-raiz .ped-secao--claro .ped-secao__cab .ped-secao__dica {
+    color: var(--ped-tinta-3);
+  }
+  .ped-raiz .ped-parte__sub .ped-cod {
+    padding: 3px 9px;
+    border-radius: var(--ped-raio-pilula);
+    border: 1px solid var(--ped-borda);
+    background: var(--ped-card-2);
+    color: var(--ped-texto-2);
+  }
+
+  /* TEAL VIVO (cascata de descontos): faixa de ajuste, campos em pílula clara; textura pontilhada estática e sutil */
+  .ped-raiz .ped-secao--teal {
+    --ped-texto: var(--ped-sobre-teal);
+    --ped-texto-2: var(--ped-sobre-teal);
+    --ped-texto-3: var(--ped-sobre-teal);
+    --ped-borda: color-mix(in srgb, var(--ped-sobre-teal) 40%, var(--ped-teal-vivo));
+    --ped-in-bg: var(--ped-pilula);
+    border-color: var(--ped-teal-vivo-2);
+    background-color: var(--ped-teal-vivo);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(246 251 252 / 0.1) 1px, transparent 1.5px),
+      linear-gradient(180deg, var(--ped-teal-vivo), var(--ped-teal-vivo-2));
+    background-size:
+      14px 14px,
+      100% 100%;
+  }
+  .ped-raiz .ped-secao--teal .ped-secao__cab {
+    background: var(--ped-petroleo);
+    border-bottom-color: var(--ped-petroleo-2);
+  }
+  .ped-raiz .ped-secao--teal .ped-campo__in {
+    border-radius: var(--ped-raio-pilula);
+    border-color: transparent;
+    color: var(--ped-tinta);
+    padding-left: 12px;
+  }
+  .ped-raiz .ped-secao--teal .ped-campo__sufixo {
+    color: var(--ped-tinta-3);
+  }
+  .ped-raiz .ped-secao--teal .ped-descontos--extras {
+    border-top-color: color-mix(in srgb, var(--ped-sobre-teal) 45%, var(--ped-teal-vivo));
+  }
+
+  /* ESCURA (itens): painel petróleo/abismo, a DbGrid manda; é a superfície principal da tela */
+  .ped-raiz .ped-secao--escuro {
+    border-color: var(--ped-petroleo-2);
+  }
+
+  /* ───────────── sinais utilitários ───────────── */
+
+  .ped-raiz .ped-ok {
+    color: var(--ped-teal);
+  }
+  .ped-raiz .ped-aviso {
+    color: var(--ped-aviso);
+  }
+  .ped-raiz .ped-risco {
+    color: var(--ped-risco);
+  }
+  .ped-raiz .ped-t2 {
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-muted {
+    color: var(--ped-texto-3);
+  }
+
+  /* marca d'água de dado de exemplo: a prévia NUNCA parece pedido real */
+  .ped-raiz .ped-ficticio {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px dashed var(--ped-aviso);
+    color: var(--ped-aviso);
+    font: 700 12px/1 var(--ped-font-texto);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ───────────── janela do pedido (F8 etapa 2): seleção, busca, linha de item, avisos ───────────── */
+
+  .ped-raiz .ped-secao--solta {
+    overflow: visible;
+  }
+  .ped-raiz .ped-secao--solta .ped-secao__cab {
+    border-radius: calc(var(--ped-raio) - 1px) calc(var(--ped-raio) - 1px) 0 0;
+  }
+  .ped-raiz .ped-cab__cheia {
+    grid-column: 1 / -1;
+  }
+  .ped-raiz .ped-campo__in--sel {
+    appearance: auto;
+    padding-right: 6px;
+  }
+  .ped-raiz .ped-campo__in[aria-invalid="true"] {
+    border-color: var(--ped-risco);
+  }
+  .ped-raiz .ped-campo__in:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* busca com lista (cliente, indústria, produto) */
+  .ped-raiz .ped-busca {
+    position: relative;
+  }
+  .ped-raiz .ped-busca__lista {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    margin: 4px 0 0;
+    padding: 4px;
+    list-style: none;
+    max-height: 216px;
+    overflow: auto;
+    background: var(--ped-card);
+    border: 1px solid var(--ped-fio);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgb(0 8 9 / 0.45);
+  }
+  .ped-raiz .ped-busca__opcao {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 36px;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-busca__opcao[aria-selected="true"] {
+    background: color-mix(in srgb, var(--ped-acento) 16%, transparent);
+  }
+  .ped-raiz .ped-busca__principal {
+    font: 700 13px/1.2 var(--ped-font-texto);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ped-raiz .ped-busca__apoio {
+    font: 500 12px/1.2 var(--ped-font-texto);
+    color: var(--ped-texto-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ped-raiz .ped-busca__carga {
+    position: absolute;
+    right: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ped-aviso);
+    animation: ped-pulso 1400ms var(--ped-ease) infinite;
+  }
+
+  /* cliente / indústria escolhidos: bloco clicável para trocar */
+  .ped-raiz .ped-parte__troca {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    border-radius: 8px;
+  }
+  .ped-raiz .ped-parte__troca:focus-visible {
+    outline: 2px solid var(--ped-acento);
+    outline-offset: 2px;
+  }
+  .ped-raiz .ped-parte__troca[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  /* linha de entrada do item (acima da grade) */
+  .ped-raiz .ped-itens-entrada {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) 96px 132px auto;
+    align-items: end;
+    gap: 8px;
+    flex: none;
+    padding: 8px 12px;
+    background: var(--ped-card-2);
+    border-bottom: 1px solid var(--ped-borda);
+  }
+  .ped-raiz .ped-itens-entrada__acoes {
+    display: flex;
+    gap: 6px;
+  }
+  .ped-raiz .ped-grade__acao {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-grade__acao:hover,
+  .ped-raiz .ped-grade__acao:focus-visible {
+    color: var(--ped-risco);
+    background: color-mix(in srgb, var(--ped-risco) 14%, transparent);
+  }
+  .ped-raiz .ped-grade__motivo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-grade__pendente {
+    color: var(--ped-aviso);
+    font-weight: 600;
+  }
+
+  /* avisos devolvidos pelo servidor (uma faixa fina acima dos totais) */
+  .ped-raiz .ped-avisos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    flex: none;
+    max-height: 44px;
+    overflow: hidden;
+  }
+  .ped-raiz .ped-avisos__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: var(--ped-raio-pilula);
+    border: 1px solid color-mix(in srgb, var(--ped-aviso) 45%, transparent);
+    background: var(--ped-aviso-fundo);
+    color: var(--ped-texto);
+    font: 500 12px/1.3 var(--ped-font-texto);
+  }
+  .ped-raiz .ped-avisos__item svg {
+    color: var(--ped-aviso);
+    flex: none;
+  }
+
+  /* VR-2: vendedor do pedido (linha discreta; a troca abre campos só quando a gerência pede) */
+  .ped-raiz .ped-vendedor {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .ped-raiz .ped-vendedor__linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font: 500 12px/1.3 var(--ped-font-texto);
+    color: var(--ped-texto);
+  }
+  .ped-raiz .ped-vendedor__dica {
+    color: var(--ped-texto-suave, var(--ped-texto));
+    opacity: 0.75;
+  }
+
+  /* na JANELA do pedido (não na prévia de 689px) a grade nunca encolhe a zero: 30 (cabeçalho) + ~66 (linha de entrada do item) +
+     28 (títulos) + 5 linhas de 28 + 28 (rodapé). O miolo rola por dentro (sem trilho) até a grade. */
+  .ped-raiz.ped-raiz--janela .ped-secao--cresce {
+    min-height: 292px;
+  }
+
+  /* o total do pedido, sempre à vista no topo (a janela de 689px rola por dentro; este número não pode sumir) */
+  .ped-raiz .ped-topo__total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 0 14px 0 0;
+    margin-right: 2px;
+    border-right: 1px solid var(--ped-fio);
+  }
+  .ped-raiz .ped-topo__total-rot {
+    font: 600 12px/1 var(--ped-font-texto);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ped-texto-3);
+  }
+  .ped-raiz .ped-topo__total-valor {
+    font: 700 17px/1 var(--ped-font-texto);
+    font-variant-numeric: tabular-nums;
+    color: var(--ped-texto);
+  }
+
+  /* o rascunho recuperável e a mensagem de bloqueio de tenant ocupam o corpo inteiro */
+  .ped-raiz .ped-bloqueio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex: 1 1 0%;
+    padding: 32px;
+    text-align: center;
+    color: var(--ped-texto-2);
+  }
+  .ped-raiz .ped-bloqueio strong {
+    color: var(--ped-texto);
+    font: 700 16px/1.3 var(--ped-font-texto);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ped-raiz .ped-secao,
+    .ped-raiz .ped-busca__carga,
+    .ped-raiz .ped-ponto--vivo {
+      animation: none;
+    }
+    .ped-raiz .ped-pill,
+    .ped-raiz .ped-nav__item {
+      transition: none;
+    }
+    .ped-raiz .ped-pill:hover {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * FORA do @layer, de propósito: a DbGrid (compartilhada) pinta com utilitários do Tailwind (seta e alça em vermelho da
+ * marca, hover branco, linha selecionada em --iris). Só uma regra sem camada vence os utilitários. Tudo escopado em
+ * `.ped-raiz .ped-grade`.
+ */
+.ped-raiz .ped-grade table {
+  color: var(--ped-texto);
+}
+.ped-raiz .ped-grade thead svg {
+  color: var(--ped-acento);
+}
+.ped-raiz .ped-grade thead button:hover {
+  color: var(--ped-texto);
+}
+.ped-raiz .ped-grade thead [role="separator"]:hover {
+  background: color-mix(in srgb, var(--ped-acento) 55%, transparent);
+}
+.ped-raiz .ped-grade tbody tr {
+  border-top-color: var(--ped-borda);
+}
+.ped-raiz .ped-grade tbody tr:hover {
+  background: color-mix(in srgb, var(--ped-acento) 8%, transparent);
+}
+.ped-raiz .ped-grade tbody tr[aria-selected="true"] {
+  background: color-mix(in srgb, var(--ped-acento) 14%, transparent);
+}
+.ped-raiz .ped-grade tbody td {
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: middle;
+}

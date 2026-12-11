@@ -1,0 +1,1533 @@
+/*
+ * IDENTIDADE DO FECHAMENTO DO MÊS (`.fech-raiz`) — F9b-casca (28/11/2026) e F10 (29/11/2026); docs/TEMA-FECHAMENTO.md.
+ *
+ * F10 — Hamilton (29/11): «use aquele DS exclusivo do financeiro aqui também». A janela veste o DS do FINANCEIRO
+ * (docs/TEMA-FINANCEIRO.md, `fin/fin-raiz.css`): abismo/petróleo/teal-marca/névoa/prata, cartões de borda 1px, micro-
+ * rótulos em caixa alta, pílulas, cabeçalho `FinHero compacto` (textura SÓ ali), Satoshi nos títulos com os dígitos em
+ * Inter, papel branco de contraste no «Quanto vale» e na impressão. A raiz da janela é `.fin-raiz.fech-raiz`.
+ * UM lugar de cor: os `--fech-*` abaixo NÃO têm valor próprio — cada um APONTA para um token `--fin-*` (ou um do tema,
+ * ou uma mistura deles). O `.fech-raiz` só acrescenta a ESTRUTURA do documento (cartões do retrato, painel «O que fazer»,
+ * listas, por vendedor, visão geral) e a reorganização pela largura da janela (consultas de contêiner `fech`).
+ *
+ * SÓ A PELE: nenhuma regra de negócio, nenhuma conta (o servidor calcula). TUDO mora sob `.fech-raiz`: nenhuma regra
+ * solta, nenhuma variável em :root, nenhum `--fin-*` declarado aqui (testes `identidadeFechamento.test.ts` e
+ * `identidadeFinanceiro.test.ts`). Nada abaixo de 12px. Movimento: só transform/opacity/cor de fundo, curva oficial,
+ * ≤ 350ms, desligado com prefers-reduced-motion. Sinais = os do Financeiro: teal = ok, âmbar = alerta, vermelho = risco.
+ */
+
+@keyframes fech-entra {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer components {
+  /* ── tokens: todos APONTAM para o Financeiro. Declarados também no PAPEL (`.fin-papel`: o cartão branco e a folha
+     impressa) para recalcularem lá com os `--fin-*` claros — variável herdada chega já resolvida. ── */
+  .fech-raiz,
+  .fech-raiz.fin-papel,
+  .fech-raiz .fin-papel {
+    /* superfícies: fundo da área, cartão/grade, cabeçalho de grade, fios, hover */
+    --fech-lente: var(--fin-bg);
+    --fech-folha: var(--fin-card);
+    --fech-cab: var(--fin-card-2);
+    --fech-fio: var(--fin-borda);
+    --fech-fio-2: var(--fin-borda);
+    --fech-realce: color-mix(in srgb, var(--fin-nevoa) 9%, var(--fin-card));
+
+    /* texto e o link do telefone (névoa = o acento de texto do Financeiro) */
+    --fech-tinta: var(--fin-texto);
+    --fech-tinta-2: var(--fin-texto-2);
+    --fech-tinta-3: var(--fin-texto-3);
+    --fech-link: var(--fin-acento);
+
+    /* painel «O que fazer» e o chip do número da aba: PETRÓLEO (a cor do cabeçalho do Financeiro). O texto sobre ele é
+       claro nos dois modos (o painel continua petróleo no papel) */
+    --fech-chassi: var(--fin-petroleo-2);
+    --fech-chassi-2: var(--fin-petroleo);
+    --fech-chassi-fio: var(--fin-petroleo-2);
+    --fech-chassi-texto: var(--fin-papel);
+    --fech-chassi-texto-2: color-mix(in srgb, var(--fin-papel) 76%, var(--fin-petroleo));
+    --fech-teal-escuro: var(--teal-glow);
+    --fech-ambar-escuro: var(--attention);
+
+    /* sinais (os do Financeiro, que apontam para o tema) e os fundos dos selos */
+    --fech-ok: var(--fin-ok);
+    --fech-ok-fio: var(--fin-ok);
+    --fech-ok-fundo: color-mix(in srgb, var(--fin-ok) 12%, var(--fin-card));
+    --fech-aviso: var(--fin-aviso);
+    --fech-aviso-fio: var(--fin-aviso);
+    --fech-aviso-fundo: color-mix(in srgb, var(--fin-aviso) 12%, var(--fin-card));
+    --fech-risco: var(--fin-risco);
+    --fech-risco-fio: var(--fin-risco);
+    --fech-risco-fundo: color-mix(in srgb, var(--fin-risco) 12%, var(--fin-card));
+
+    /* pontos de troca: a fonte de título, a curva e o raio são os do Financeiro */
+    --fech-font-titulo: var(--fin-font-titulo);
+    --fech-ease: var(--fin-ease);
+    --fech-raio: var(--fin-raio);
+  }
+
+  .fech-raiz {
+    color: var(--fech-tinta);
+    background: var(--fech-lente);
+    font-family: var(--fin-font-texto);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* ── janela: reorganiza pela LARGURA DA JANELA (não da tela) — consultas de contêiner `fech` (F10) ── */
+  .fech-raiz.fech-janela {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    container: fech / inline-size;
+  }
+
+  /* ── topo: o `FinHero compacto` do Financeiro (degradê petróleo, pontos e fio de luz; a textura mora SÓ aqui) ── */
+  .fech-raiz .fech-topo {
+    flex-shrink: 0;
+  }
+  .fech-raiz .fech-topo__linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 9px 20px 10px;
+  }
+  .fech-raiz .fech-topo__texto {
+    min-width: min(100%, 420px);
+    flex: 1;
+  }
+  .fech-raiz .fech-topo__titulo {
+    font-family: var(--fech-font-titulo);
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    color: var(--fin-texto);
+  }
+  /* a empresa é a palavra-chave do título (como «Contas a *Pagar*»): névoa, negrito */
+  .fech-raiz .fech-topo__empresa {
+    font-weight: 800;
+    color: var(--fin-nevoa);
+  }
+  .fech-raiz .fech-topo__sub {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--fin-texto-2);
+    line-height: 1.4;
+  }
+  .fech-raiz .fech-topo__sub > .fin-traco {
+    flex-shrink: 0;
+    transform: translateY(-3px);
+  }
+  .fech-raiz .fech-topo__acoes {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* ── botão: a PÍLULA do Financeiro (`fin-btn`); aqui só o que é do Fechamento (variantes e o alvo de 32px) ── */
+  .fech-raiz .fin-btn.fech-botao {
+    min-height: 32px;
+    padding: 0 12px;
+    transition: background-color 160ms var(--fech-ease);
+  }
+  .fech-raiz .fin-btn.fech-botao--compacto {
+    gap: 4px;
+    padding: 0 9px;
+  }
+  /* a alternância ligada (filtro por vendedor, «Por vendedor»): contorno e fundo no sinal ok */
+  .fech-raiz .fin-btn.fech-botao--ligado {
+    border-color: var(--fech-ok-fio);
+    background: var(--fech-ok-fundo);
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-botao:focus-visible,
+  .fech-raiz .fech-aba:focus-visible,
+  .fech-raiz .fech-abas__mais:focus-visible,
+  .fech-raiz .fech-fone a:focus-visible,
+  .fech-raiz .fech-vendedor:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 2px;
+  }
+
+  /* ── abas (a barra de links do documento) na faixa de filtros do Financeiro (a `fin-barra`) ── */
+  /* F9c: 12 abas (com «No RepOne») cabem inteiras em 1366. F10: numa janela mais estreita, as que não cabem vão para o
+     menu «Mais» (a aba aberta fica sempre na barra) — nenhuma aba escondida pela metade, nenhum trilho */
+  .fech-raiz .fech-abas-faixa {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 0 8px;
+    background: var(--fin-bg-2);
+    border-bottom: 1px solid var(--fin-borda);
+  }
+  .fech-raiz .fech-abas {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  /* as cópias que medem a largura de cada aba (invisíveis, fora do fluxo, sem foco) */
+  .fech-raiz .fech-abas__medida {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .fech-raiz .fech-aba {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 7px;
+    border: 0;
+    background: transparent;
+    color: var(--fech-tinta-2);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .fech-raiz .fech-aba:hover {
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-aba[aria-selected="true"] {
+    color: var(--fech-tinta);
+    font-weight: 600;
+  }
+  .fech-raiz .fech-aba[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--fin-teal-vivo);
+  }
+  .fech-raiz .fech-aba__num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: var(--fech-chassi-2);
+    color: var(--fech-chassi-texto);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-aba__conta {
+    font-size: 12px;
+    color: var(--fech-tinta-3);
+    font-variant-numeric: tabular-nums;
+  }
+  /* «Mais»: a pílula do Financeiro, à direita da barra */
+  .fech-raiz .fech-abas__mais {
+    align-self: center;
+    flex-shrink: 0;
+    margin-left: 6px;
+  }
+  .fech-raiz .fech-abas__mais-n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--fech-chassi-2);
+    color: var(--fech-chassi-texto);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── corpo e painéis ── */
+  /* F9c: respiro vertical menor — em 1366 o retrato inteiro (cartões, leitura e as 5 ações) cabe sem rolar */
+  .fech-raiz .fech-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 14px 8px;
+  }
+  .fech-raiz .fech-painel {
+    animation: fech-entra 220ms var(--fech-ease) both;
+  }
+  /* painel de lista: cabeça em cima, a grade toma o resto da altura e rola por dentro */
+  .fech-raiz .fech-painel--grade {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    height: 100%;
+    gap: 8px;
+  }
+
+  /* ── títulos e micro-rótulos ── */
+  .fech-raiz .fech-h2 {
+    font-family: var(--fech-font-titulo);
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--fin-borda);
+  }
+  .fech-raiz .fech-h3 {
+    font-family: var(--fech-font-titulo);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0;
+  }
+  /* micro-rótulo: o `fin-rotulo` do Financeiro (caixa alta, espaçado, 12px); aqui só o espaçamento menor da célula */
+  .fech-raiz .fin-rotulo.fech-rotulo {
+    letter-spacing: 0.14em;
+  }
+  .fech-raiz .fech-nota {
+    font-size: 13px;
+    color: var(--fech-tinta-2);
+    max-width: 120ch;
+    margin: 0;
+  }
+  .fech-raiz .fech-nota b {
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-recorte {
+    font-size: 12px;
+    color: var(--fech-tinta-3);
+  }
+
+  /* ── cartões do retrato ── */
+  /* F10: grade fluida pela largura da JANELA — 5 colunas; 3 na janela média; 2 na estreita (ver o fim do arquivo) */
+  .fech-raiz .fech-cartoes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 8px;
+  }
+  /* o cartão é o `fin-card` do Financeiro (borda de 1px, raio, degradê teal discreto); aqui só o respiro */
+  .fech-raiz .fech-cartao {
+    padding: 7px 12px 8px;
+    min-width: 0;
+  }
+  /* o sinal é a borda esquerda, como no documento da R.O; o valor repete o sinal e o rótulo diz o que é */
+  .fech-raiz .fin-card.fech-cartao--ok {
+    border-left: 4px solid var(--fech-ok-fio);
+  }
+  .fech-raiz .fin-card.fech-cartao--aviso {
+    border-left: 4px solid var(--fech-aviso-fio);
+  }
+  .fech-raiz .fin-card.fech-cartao--risco {
+    border-left: 4px solid var(--fech-risco-fio);
+  }
+  .fech-raiz .fech-cartao__rotulo {
+    font-size: 12px;
+    color: var(--fech-tinta-2);
+    line-height: 1.35;
+  }
+  .fech-raiz .fech-cartao__valor {
+    display: block;
+    margin: 1px 0 1px;
+    font-family: var(--fin-font-texto);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .fech-raiz .fech-cartao--ok .fech-cartao__valor {
+    color: var(--fech-ok);
+  }
+  .fech-raiz .fech-cartao--aviso .fech-cartao__valor {
+    color: var(--fech-aviso);
+  }
+  .fech-raiz .fech-cartao--risco .fech-cartao__valor {
+    color: var(--fech-risco);
+  }
+  .fech-raiz .fech-cartao__detalhe {
+    font-size: 12px;
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+
+  /* ── retrato: leitura ao lado do painel escuro ── */
+  .fech-raiz .fech-retrato-corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* ── caixa de leitura ── */
+  /* a caixa é o `fin-card` (o «Quanto vale» é o cartão de PAPEL branco, `fin-papel`); aqui só o respiro */
+  .fech-raiz .fech-caixa {
+    padding: 10px 14px;
+  }
+  .fech-raiz .fech-leitura {
+    font-size: 13px;
+    line-height: 1.42;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-leitura__lide {
+    font-weight: 700;
+  }
+
+  /* ── painel escuro «O que fazer agora» ── */
+  /* petróleo, como o cabeçalho do Financeiro (sem textura: atrás de texto e número nunca há textura) */
+  .fech-raiz .fech-agora {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fin-nevoa) 12%, var(--fech-chassi-2)) 0%,
+      var(--fech-chassi-2) 55%
+    );
+    color: var(--fech-chassi-texto);
+    border: 1px solid var(--fech-chassi-fio);
+    border-radius: var(--fech-raio);
+    padding: 10px 14px 10px;
+  }
+  .fech-raiz .fech-agora__titulo {
+    font-family: var(--fech-font-titulo);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0 0 2px;
+    color: var(--fech-chassi-texto);
+  }
+  .fech-raiz .fech-agora__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+  .fech-raiz .fech-agora__item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: start;
+    padding: 3px 0;
+    border-top: 1px solid var(--fech-chassi-fio);
+    font-size: 13px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-agora__item:first-child {
+    border-top: 0;
+  }
+  .fech-raiz .fech-agora__num {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--fech-teal-escuro);
+    color: var(--fech-teal-escuro);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-agora__texto {
+    color: var(--fech-chassi-texto-2);
+  }
+  .fech-raiz .fech-agora__texto b {
+    color: var(--fech-chassi-texto);
+  }
+  .fech-raiz .fech-agora__ir {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--fech-chassi-fio);
+    background: transparent;
+    color: var(--fech-teal-escuro);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms var(--fech-ease);
+  }
+  .fech-raiz .fech-agora__ir:hover {
+    background: var(--fech-chassi);
+  }
+  .fech-raiz .fech-agora__ir:focus-visible {
+    outline: 2px solid var(--fech-teal-escuro);
+    outline-offset: 2px;
+  }
+
+  /* ── quanto vale ── */
+  .fech-raiz .fech-valor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr);
+    column-gap: 16px;
+    margin: 0;
+  }
+  .fech-raiz .fech-valor__linha {
+    display: contents;
+  }
+  .fech-raiz .fech-valor__linha > * {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--fech-fio-2);
+    margin: 0;
+  }
+  .fech-raiz .fech-valor__num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-valor__num--destaque {
+    font-weight: 700;
+  }
+  .fech-raiz .fech-valor__nota {
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── seletor segmentado (Por rede | Por loja; Por indústria | Por vendedor) ── */
+  .fech-raiz .fech-segmento {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--fin-borda);
+    background: var(--fech-cab);
+    align-self: flex-start;
+  }
+  .fech-raiz .fech-segmento button {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fech-tinta-2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* a opção ligada é a pílula cheia do Financeiro (teal de marca, texto branco) */
+  .fech-raiz .fech-segmento button[aria-pressed="true"] {
+    background: var(--fin-acao);
+    color: var(--fin-acao-texto);
+  }
+  .fech-raiz .fech-segmento button:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 1px;
+  }
+
+  /* ── grade de trabalho (a DbGrid com a pele do papel) ── */
+  .fech-raiz .fech-grade {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    background: var(--fech-folha);
+    border: 1px solid var(--fech-fio);
+    border-radius: var(--fech-raio);
+    overflow: hidden;
+  }
+  .fech-raiz .fech-painel--grade .fech-grade {
+    min-height: 150px;
+  }
+  .fech-raiz .fech-grade--teto {
+    flex: 0 1 auto;
+    max-height: 214px;
+  }
+  .fech-raiz .fech-grade__cab {
+    background: var(--fech-cab);
+    color: var(--fech-tinta-2);
+    font-size: 12px;
+    border-bottom: 1px solid var(--fech-fio);
+  }
+  .fech-raiz .fech-grade__rod td {
+    background: var(--fech-cab);
+    border-top: 1px solid var(--fech-fio);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* ── células ── */
+  .fech-raiz .fech-cliente__cod,
+  .fech-raiz .fech-codigo {
+    color: var(--fech-tinta-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    white-space: normal;
+    overflow: hidden;
+    max-height: 100%;
+  }
+
+  /* ── selos (sinal + texto: a cor nunca é a única informação) ── */
+  .fech-raiz .fech-selo {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid var(--fin-fio);
+    color: var(--fech-tinta-2);
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-selo--ok {
+    border-color: color-mix(in srgb, var(--fech-ok-fio) 55%, transparent);
+    color: var(--fech-ok);
+    background: var(--fech-ok-fundo);
+    font-weight: 700;
+  }
+  .fech-raiz .fech-selo--aviso {
+    border-color: color-mix(in srgb, var(--fech-aviso-fio) 55%, transparent);
+    color: var(--fech-aviso);
+    background: var(--fech-aviso-fundo);
+    font-weight: 600;
+  }
+  .fech-raiz .fech-selo--risco {
+    border-color: color-mix(in srgb, var(--fech-risco-fio) 55%, transparent);
+    color: var(--fech-risco);
+    background: var(--fech-risco-fundo);
+    font-weight: 600;
+  }
+
+  /* ── telefone: ligar (texto) + WhatsApp (ícone), alvos de 32px ── */
+  .fech-raiz .fech-fone {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-fone a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--fech-link);
+    text-decoration: underline;
+    text-decoration-color: var(--fin-fio);
+    text-underline-offset: 3px;
+    border-radius: 6px;
+  }
+  .fech-raiz .fech-fone a:hover {
+    text-decoration-color: var(--fech-link);
+  }
+  .fech-raiz .fech-fone .fech-fone__whats {
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--fech-ok);
+  }
+  .fech-raiz .fech-fone .fech-fone__whats:hover {
+    background: var(--fech-ok-fundo);
+  }
+  .fech-raiz .fech-fone__cru {
+    color: var(--fech-tinta-3);
+  }
+
+  /* ── por vendedor: lista à esquerda, as 10 ações à direita ── */
+  .fech-raiz .fech-vendedores {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .fech-raiz .fech-vendedores__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .fech-raiz .fech-vendedor {
+    display: grid;
+    gap: 1px;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: var(--fech-raio);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fech-tinta);
+    cursor: pointer;
+    min-height: 44px;
+    /* F10: numa lista que rola, o botão não encolhe abaixo do conteúdo (o «· 22 clientes» que quebra empurra o próximo) */
+    flex-shrink: 0;
+    transition: background-color 160ms var(--fech-ease);
+  }
+  .fech-raiz .fech-vendedor:hover {
+    background: var(--fech-realce);
+  }
+  .fech-raiz .fech-vendedor[aria-pressed="true"] {
+    background: var(--fech-folha);
+    border-color: var(--fech-fio);
+  }
+  .fech-raiz .fech-vendedor__nome {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .fech-raiz .fech-vendedor__meta {
+    font-size: 12px;
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .fech-raiz .fech-acoes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .fech-raiz .fech-acao {
+    display: grid;
+    grid-template-columns: 28px minmax(170px, 0.9fr) minmax(0, 2fr) 104px 176px;
+    grid-template-areas: "ordem cliente oferecer emjogo fone";
+    gap: 12px;
+    align-items: start;
+    padding: 8px 12px;
+    background: var(--fech-folha);
+    border: 1px solid var(--fech-fio);
+    border-radius: var(--fech-raio);
+  }
+  .fech-raiz .fech-acao > .fech-acao__ordem {
+    grid-area: ordem;
+  }
+  .fech-raiz .fech-acao > .fech-acao__cliente {
+    grid-area: cliente;
+  }
+  .fech-raiz .fech-acao > .fech-acao__oferecer {
+    grid-area: oferecer;
+  }
+  .fech-raiz .fech-acao > .fech-acao__emjogo {
+    grid-area: emjogo;
+  }
+  .fech-raiz .fech-acao > .fech-fone,
+  .fech-raiz .fech-acao > .fech-fone__cru {
+    grid-area: fone;
+  }
+  .fech-raiz .fech-acao__ordem {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fech-tinta-3);
+    font-variant-numeric: tabular-nums;
+    padding-top: 1px;
+  }
+  .fech-raiz .fech-acao__cliente {
+    font-weight: 600;
+    display: grid;
+    gap: 4px;
+  }
+  .fech-raiz .fech-acao__oferecer {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-acao__oferecer li + li {
+    margin-top: 2px;
+  }
+  .fech-raiz .fech-acao__emjogo {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── o que não deu para medir ── */
+  .fech-raiz .fech-lista-simples {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── F9c: «Como achar isso no RepOne» — o caminho no menu, o que se acha lá e os atalhos ── */
+  .fech-raiz .fech-achar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+  .fech-raiz .fech-achar__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 7px 0;
+    border-top: 1px solid var(--fech-fio-2);
+  }
+  .fech-raiz .fech-achar__item:first-child {
+    border-top: 0;
+  }
+  .fech-raiz .fech-achar__texto {
+    color: var(--fech-tinta-2);
+    line-height: 1.5;
+  }
+  .fech-raiz .fech-achar__caminho {
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-achar__atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .fech-raiz .fech-achar__bloqueado {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fech-raiz .fech-achar__motivo {
+    font-size: 12px;
+    color: var(--fech-tinta-2);
+    max-width: 34ch;
+  }
+
+  /* ── selo de prévia (dado fictício) ── */
+  .fech-raiz .fech-ficticio {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px dashed var(--fech-ambar-escuro);
+    color: var(--fech-ambar-escuro);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ══ F9b-ligação (28/11/2026): a janela de produção ══════════════════════════════════════════════════════════ */
+
+  /* ── células: a rede da loja, a situação com o aviso a conferir ── */
+  .fech-raiz .fech-cliente__rede {
+    color: var(--fech-tinta-3);
+  }
+  .fech-raiz .fech-situacao {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* F9c: o nome da indústria QUEBRA (identificador nunca leva reticências) */
+  .fech-raiz .fech-situacao__nome {
+    min-width: 0;
+    white-space: normal;
+  }
+  .fech-raiz .fech-conferir {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--fech-aviso);
+    cursor: help;
+  }
+
+  /* ── estados (carregando, erro, vazio, modo simples) ── */
+  .fech-raiz .fech-estado {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+  }
+  .fech-raiz .fech-estado__icone {
+    width: 32px;
+    height: 32px;
+    color: var(--fech-tinta-3);
+  }
+  .fech-raiz .fech-estado__icone--risco {
+    color: var(--fech-risco);
+  }
+  .fech-raiz .fech-estado__icone--ok {
+    color: var(--fech-ok);
+  }
+  .fech-raiz .fech-estado__titulo {
+    max-width: 64ch;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  /* esqueleto honesto: as caixas do documento, sem número */
+  .fech-raiz .fech-esqueleto {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 20px 16px;
+    min-height: 0;
+  }
+  .fech-raiz .fech-esqueleto__abas {
+    height: 37px;
+    margin: 0 -20px;
+    background: var(--fin-bg-2);
+    border-bottom: 1px solid var(--fin-borda);
+  }
+  .fech-raiz .fech-esqueleto__cartoes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .fech-raiz .fech-esqueleto__cartao,
+  .fech-raiz .fech-esqueleto__caixa {
+    height: 76px;
+    border-radius: var(--fech-raio);
+    border: 1px solid var(--fech-fio);
+    background: var(--fech-realce);
+  }
+  .fech-raiz .fech-esqueleto__corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .fech-raiz .fech-esqueleto__caixa {
+    height: 100%;
+  }
+  .fech-raiz .fech-esqueleto__caixa--escura {
+    background: var(--fech-chassi-2);
+    border-color: var(--fech-chassi-fio);
+  }
+  .fech-raiz .fech-simples {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fech-raiz .fech-celulas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+  }
+  /* a célula é o `fin-card`; aqui só o respiro */
+  .fech-raiz .fech-celula {
+    padding: 9px 12px 10px;
+    min-width: 0;
+  }
+  .fech-raiz .fech-celula__rotulo {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fech-tinta-3);
+  }
+  .fech-raiz .fech-celula__valor {
+    margin: 2px 0 1px;
+    font-family: var(--fin-font-texto);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-celula__valor--ok {
+    color: var(--fech-ok);
+  }
+  .fech-raiz .fech-celula__valor--aviso {
+    color: var(--fech-aviso);
+  }
+  .fech-raiz .fech-celula__detalhe {
+    font-size: 12px;
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── a «Visão geral»: a fila única (F3/F6/F8) na pele do papel ── */
+  .fech-raiz .fech-geral {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .fech-raiz .fech-geral__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .fech-raiz .fech-geral__titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-family: var(--fech-font-titulo);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .fech-raiz .fech-geral__info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 32px;
+    min-height: 32px;
+    font-family: var(--fin-font-texto);
+    font-size: 12px;
+    color: var(--fech-tinta-3);
+    cursor: help;
+  }
+  .fech-raiz .fech-geral__info:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 2px;
+  }
+  .fech-raiz .fech-geral__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fech-raiz .fech-geral__faixa {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .fech-raiz .fech-geral__faixa > .fech-frase,
+  .fech-raiz .fech-geral__vao {
+    flex: 1;
+    min-width: 0;
+  }
+  .fech-raiz .fech-geral__recorte {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+  }
+  .fech-raiz .fech-geral__notas {
+    flex-shrink: 0;
+    border-top: 1px solid var(--fech-fio-2);
+  }
+  .fech-raiz .fech-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 6px 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--fech-fio);
+    background: var(--fech-folha);
+    color: var(--fech-tinta-2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 160ms var(--fech-ease);
+  }
+  .fech-raiz .fech-chip:hover {
+    background: var(--fech-realce);
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-chip[aria-pressed="true"] {
+    border-color: var(--fech-ok-fio);
+    background: var(--fech-ok-fundo);
+    color: var(--fech-tinta);
+    font-weight: 600;
+  }
+  .fech-raiz .fech-chip:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 2px;
+  }
+  .fech-raiz .fech-chip__ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--fech-tinta-3);
+  }
+  .fech-raiz .fech-chip__ponto--ativo {
+    background: var(--fech-ok-fio);
+  }
+  .fech-raiz .fech-chip__ponto--alerta {
+    background: var(--fech-aviso-fio);
+  }
+  .fech-raiz .fech-chip__n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--fech-cab);
+    color: var(--fech-tinta);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-chip[aria-pressed="true"] .fech-chip__n {
+    background: var(--fech-ok);
+    color: var(--fech-folha);
+  }
+  .fech-raiz .fech-frase {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-left: 12px;
+    border-left: 2px solid var(--fech-fio);
+    background: var(--fech-folha);
+    border-radius: 6px;
+  }
+  .fech-raiz .fech-frase__corpo {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 0;
+  }
+  .fech-raiz .fech-frase__texto {
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--fech-tinta-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-frase__texto--uma {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  .fech-raiz .fech-frase .fech-botao {
+    border-color: transparent;
+    background: transparent;
+    color: var(--fech-tinta-2);
+  }
+  .fech-raiz .fech-frase__seta {
+    transition: transform 200ms var(--fech-ease);
+  }
+  .fech-raiz .fech-frase__seta--aberta {
+    transform: rotate(180deg);
+  }
+  /* as células da fila */
+  .fech-raiz .fech-fila__quem {
+    min-width: 0;
+    white-space: normal;
+  }
+  /* F9c: NADA CORTADO na fila — nome, rede · lojas, indústria, frase do motivo e vendedor quebram (a linha cresce) em vez
+     de levar reticências */
+  .fech-raiz .fech-fila__nome {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-fila__sub {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--fech-tinta-3);
+    white-space: normal;
+    cursor: help;
+  }
+  .fech-raiz .fech-fila__inds {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    white-space: normal;
+  }
+  .fech-raiz .fech-fila__ind {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 18px;
+    cursor: help;
+  }
+  .fech-raiz .fech-fila__ind-nome {
+    min-width: 0;
+    white-space: normal;
+    font-weight: 500;
+  }
+  .fech-raiz .fech-fila__ind-valor {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--fech-tinta-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-fila__detalhe {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 0;
+    white-space: normal;
+  }
+  .fech-raiz .fech-fila__det {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--fech-tinta-2);
+    white-space: normal;
+    cursor: help;
+  }
+  /* F9c: recolhida DE PROPÓSITO, com o controle «Ler tudo» ao lado (não é reticência muda) */
+  .fech-raiz .fech-fila__det--recolhida {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .fech-raiz .fech-fila__ler {
+    flex-shrink: 0;
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fech-link);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .fech-raiz .fech-fila__ler:focus-visible {
+    outline: 2px solid var(--fin-nevoa);
+    outline-offset: 1px;
+  }
+  .fech-raiz .fech-fila__motivos {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 4px;
+    overflow: hidden;
+    white-space: normal;
+  }
+  .fech-raiz .fech-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 4px;
+    border: 1px solid var(--fech-fio);
+    background: var(--fech-folha);
+    color: var(--fech-tinta-2);
+    font-size: 12px;
+    line-height: 16px;
+    cursor: help;
+  }
+  .fech-raiz .fech-etiqueta--ativo {
+    border-color: var(--fech-ok-fio);
+    color: var(--fech-ok);
+  }
+  .fech-raiz .fech-etiqueta--alerta {
+    border-color: var(--fech-aviso-fio);
+    color: var(--fech-aviso);
+  }
+  .fech-raiz .fech-etiqueta--forte {
+    font-weight: 700;
+  }
+  .fech-raiz .fech-etiqueta--ativo.fech-etiqueta--forte {
+    background: var(--fech-ok-fundo);
+  }
+  .fech-raiz .fech-etiqueta--alerta.fech-etiqueta--forte {
+    background: var(--fech-aviso-fundo);
+  }
+  .fech-raiz .fech-etiqueta--neutro.fech-etiqueta--forte {
+    background: var(--fech-cab);
+    color: var(--fech-tinta);
+  }
+  .fech-raiz .fech-fila__emjogo {
+    font-family: var(--fin-font-texto);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fech-tinta);
+    font-variant-numeric: tabular-nums;
+    cursor: help;
+  }
+  .fech-raiz .fech-fila__total {
+    font-family: var(--fin-font-texto);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .fech-raiz .fech-fila__vend {
+    min-width: 0;
+    white-space: normal;
+    font-size: 12px;
+    line-height: 16px;
+    cursor: help;
+  }
+  .fech-raiz .fech-fila__vend-nome {
+    white-space: normal;
+  }
+  .fech-raiz .fech-fila__acoes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── a FOLHA impressa (portal em <body>): só existe enquanto imprime. Na tela ela fica FORA da vista mas com leiaute
+     (as grades medem a altura e mostram todas as linhas); no papel, ela é a página inteira ── */
+  /* a folha é `.fin-raiz.fin-papel` (o papel do Financeiro); o `display: block` vence o «escondida na tela» do
+     FinImpressao porque ESTA folha precisa de leiaute fora da vista (as grades medem a altura) */
+  .fech-raiz.fin-raiz.fech-impressao {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: -20000px;
+    width: 1040px;
+    visibility: hidden;
+    pointer-events: none;
+    padding: 0;
+  }
+  .fech-raiz .fech-folha {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .fech-raiz .fech-folha__cab {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--fin-petroleo);
+  }
+  .fech-raiz .fech-folha__titulo {
+    margin: 0 0 4px;
+    font-family: var(--fech-font-titulo);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .fech-raiz .fech-folha__secao {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fech-raiz.fech-impressao .fech-grade {
+    display: block;
+    overflow: visible;
+    flex: none;
+  }
+  .fech-raiz.fech-impressao .fech-retrato-corpo,
+  .fech-raiz.fech-impressao .fech-agora {
+    break-inside: avoid;
+  }
+
+  /* ══ F10 (29/11/2026): a janela se reorganiza pela PRÓPRIA largura (o usuário a redimensiona pela alça; mínimo
+     medido 960×560) — consultas de contêiner `fech`, nunca da tela. Nada some: o que não cabe na linha desce. ══ */
+  @container fech (max-width: 1179px) {
+    .fech-raiz .fech-cartoes,
+    .fech-raiz .fech-esqueleto__cartoes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* a ação do vendedor em duas linhas: quem, em jogo e telefone em cima; o que oferecer embaixo, na largura toda */
+    .fech-raiz .fech-acao {
+      grid-template-columns: 28px minmax(0, 1fr) 104px 176px;
+      grid-template-areas:
+        "ordem cliente emjogo fone"
+        ". oferecer oferecer oferecer";
+      row-gap: 6px;
+    }
+  }
+  @container fech (max-width: 999px) {
+    /* leitura e «O que fazer» empilhados (o corpo rola por dentro, sem trilho) */
+    .fech-raiz .fech-retrato-corpo,
+    .fech-raiz .fech-esqueleto__corpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fech-raiz .fech-vendedores {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+  @container fech (max-width: 759px) {
+    .fech-raiz .fech-cartoes,
+    .fech-raiz .fech-esqueleto__cartoes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fech-raiz .fech-painel {
+      animation: none;
+    }
+    .fech-raiz .fin-btn.fech-botao,
+    .fech-raiz .fech-agora__ir,
+    .fech-raiz .fech-vendedor,
+    .fech-raiz .fech-chip,
+    .fech-raiz .fech-frase__seta {
+      transition: none;
+    }
+  }
+
+  @media print {
+    /* papel: a lente vira folha branca, as abas e os botões somem, o corpo não rola */
+    .fech-raiz {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .fech-raiz .fech-abas,
+    .fech-raiz .fech-topo__acoes,
+    .fech-raiz .fech-agora__ir {
+      display: none;
+    }
+    .fech-raiz .fech-corpo {
+      overflow: visible;
+    }
+    /* a folha impressa vira a página (o resto do app some pelo mecanismo do Financeiro: html[data-fin-imprime]) */
+    .fech-raiz.fin-raiz.fech-impressao {
+      display: block;
+      position: static;
+      left: auto;
+      width: auto;
+      visibility: visible;
+      font-size: 12px;
+    }
+    .fech-raiz.fin-raiz.fech-impressao .fech-folha__secao + .fech-folha__secao {
+      break-before: page;
+    }
+    .fech-raiz.fech-impressao .fech-cartao,
+    .fech-raiz.fech-impressao .fech-acao,
+    .fech-raiz.fech-impressao .fech-grade tr {
+      break-inside: avoid;
+    }
+    .fech-raiz.fech-impressao .fech-grade thead {
+      display: table-header-group;
+    }
+  }
+}
+
+/*
+ * A DbGrid (compartilhada) pinta com utilitários do Tailwind. F10: a moldura também é `.fin-grade` (FechGrade), então
+ * a pele do Financeiro (fin-raiz.css: cor do texto, seta e alça em névoa, hover, linha selecionada) já vale aqui. Este
+ * bloco (SEM camada: só ele vence os utilitários) guarda só o que é do documento: números em Inter, alvo de 32px no
+ * cabeçalho em caixa normal, linha de altura fixa, respiro de 8px e a linha da âncora. Fora de `.fech-raiz .fech-grade`
+ * a grade é a de sempre.
+ */
+.fech-raiz .fech-grade td.font-mono {
+  /* números sempre em Inter, com dígitos de largura igual (a DbGrid põe mono na coluna à direita) */
+  font-family: var(--fin-font-texto);
+  font-size: 13px;
+  color: var(--fech-tinta);
+}
+.fech-raiz .fech-grade thead th {
+  /* o botão de ordenar ganha alvo de 32px; o cabeçalho continua com ~36px */
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.fech-raiz .fech-grade thead th > button {
+  min-height: 32px;
+  min-width: 32px;
+}
+/* cabeçalho como no documento: caixa normal, sem espaçamento largo (cabe mais rótulo sem cortar) */
+.fech-raiz .fech-grade thead button,
+.fech-raiz .fech-grade thead th > span {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.fech-raiz .fech-grade tbody td {
+  /* a linha tem altura FIXA (a virtualização depende dela): o conteúdo centraliza sem padding vertical */
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* F9c: respiro lateral de 8px (não 12): em 1366 a largura vai para o identificador, que não pode ser cortado */
+.fech-raiz .fech-grade thead th,
+.fech-raiz .fech-grade tbody td,
+.fech-raiz .fech-grade tfoot td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+/* F9c: os selos (produtos do Ampliar) quebram em linhas; nenhum some por baixo de um teto */
+.fech-raiz .fech-grade .fech-tags {
+  max-height: none;
+  overflow: visible;
+  align-content: center;
+  padding: 4px 0;
+}
+.fech-raiz .fech-grade thead th > span:first-child {
+  line-height: 32px;
+}
+.fech-raiz .fech-grade tbody td[colspan] {
+  color: var(--fech-tinta-2);
+}
+
+/* F9b-ligação: a linha que uma ação do «O que fazer» apontou (âncora) = o mesmo destaque da linha selecionada do
+   Financeiro (`.fin-grade tbody tr[aria-selected]`) */
+.fech-raiz .fin-grade tbody tr.fech-linha--ancora {
+  background: color-mix(in srgb, var(--fin-teal-vivo) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--fin-teal-vivo);
+}
+
+/* F9b-ligação: no papel a grade não rola nem corta — a tabela cabe na largura da folha e quebra o texto (a DbGrid põe
+   largura e altura em estilo de linha; só !important as vence, e só na folha impressa) */
+@media print {
+  .fech-raiz.fech-impressao .fech-grade > div {
+    overflow: visible !important;
+  }
+  .fech-raiz.fech-impressao .fech-grade table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+  }
+  .fech-raiz.fech-impressao .fech-grade th,
+  .fech-raiz.fech-impressao .fech-grade td {
+    width: auto !important;
+    white-space: normal !important;
+  }
+  .fech-raiz.fech-impressao .fech-grade td *,
+  .fech-raiz.fech-impressao .fech-grade th * {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  /* telefone e selo não quebram (o número inteiro numa linha só) */
+  .fech-raiz.fech-impressao .fech-grade .fech-fone,
+  .fech-raiz.fech-impressao .fech-grade .fech-fone *,
+  .fech-raiz.fech-impressao .fech-grade .fech-selo {
+    white-space: nowrap !important;
+  }
+  /* F9c: no papel o telefone fica só no número (o ícone do WhatsApp é link, não serve impresso) */
+  .fech-raiz.fech-impressao .fech-fone__whats {
+    display: none !important;
+  }
+  .fech-raiz.fech-impressao .fech-grade thead {
+    position: static !important;
+  }
+  .fech-raiz.fech-impressao .fech-grade [role="separator"] {
+    display: none;
+  }
+}

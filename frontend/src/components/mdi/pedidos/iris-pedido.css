@@ -1,0 +1,149 @@
+/* Janela «IRIS · pedido» (raspa R2, item 13). Arquivo próprio: o vermelho aqui é SINAL de risco (produto crítico parado),
+   e o `pedidos-fin.css` reserva o risco para excluir/erro (teste `faturarTela.test.ts`). Só tokens --fin-*. */
+/* ───────── Raspa R2 (item 13): janela «IRIS · pedido» (Recomprar · Expandir mix · IRIS Analisa · briefing) ───────── */
+.pv1-iris {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+.pv1-iris__briefing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--fin-borda);
+  border-left: 3px solid var(--fin-ok);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+  font-size: 13px;
+  min-height: 34px;
+}
+.pv1-iris__briefing b {
+  white-space: nowrap;
+}
+.pv1-iris__briefing-texto {
+  color: var(--fin-texto-2);
+}
+.pv1-iris__abas {
+  padding: 8px 12px 0;
+}
+.pv1-iris__corpo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px 12px;
+  gap: 6px;
+  overflow-y: auto;
+}
+.pv1-iris__kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.pv1-iris__info {
+  margin: 0;
+  font-size: 12px;
+}
+.pv1-iris__grade {
+  flex: 1 1 auto;
+  min-height: 160px;
+  display: flex;
+}
+.pv1-iris__grade > * {
+  flex: 1;
+  min-height: 0;
+}
+.pv1-iris__qtd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pv1-iris__qtd-campo {
+  width: 64px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 6px;
+  background: var(--fin-bg);
+  color: var(--fin-texto);
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pv1-iris__urg {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pv1-iris__urg--critica {
+  color: var(--fin-risco);
+}
+.pv1-iris__urg--alta,
+.pv1-iris__urg--atencao {
+  color: var(--fin-aviso);
+}
+.pv1-iris__barras {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+.pv1-iris__barras i {
+  display: block;
+  width: 6px;
+  border-radius: 1px;
+  background: var(--fin-ok);
+}
+.pv1-iris__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--fin-borda);
+  font-size: 13px;
+}
+.pv1-iris__analisa {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.pv1-iris__analisa-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pv1-iris__numeros {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pv1-iris__texto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pv1-iris__texto section {
+  padding: 8px 10px;
+  border: 1px solid var(--fin-borda);
+  border-radius: 8px;
+  background: var(--fin-card-2);
+}
+.pv1-iris__texto h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fin-texto-2);
+}
+.pv1-iris__texto p,
+.pv1-iris__texto ul {
+  margin: 0;
+  font-size: 13px;
+}
+.pv1-iris__texto ul {
+  padding-left: 18px;
+}
+.pv1-iris__frase {
+  font-style: italic;
+}

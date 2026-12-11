@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%">
+  <defs>
+    <!-- Subtle amber gradient for premium finish -->
+    <linearGradient id="amber-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    
+    <!-- Mask to create a 2px gap in the gear around the piston -->
+    <mask id="gear-mask">
+      <rect x="0" y="0" width="64" height="64" fill="#ffffff" />
+      <!-- Piston path drawn in black with stroke-width 4 to cut out a 2px margin around it -->
+      <path d="M 10 10 L 54 10 L 54 12 L 50 12 L 50 14 L 54 14 L 54 16 L 50 16 L 50 18 L 54 18 L 54 22 L 38 22 L 38 56 L 26 56 L 26 22 L 10 22 L 10 18 L 14 18 L 14 16 L 10 16 L 10 14 L 14 14 L 14 12 L 10 12 Z" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" />
+    </mask>
+  </defs>
+
+  <!-- Gear (Cinza médio, masked to float behind the piston) -->
+  <g fill="#a1a1aa" mask="url(#gear-mask)">
+    <!-- Gear Ring -->
+    <circle cx="32" cy="36" r="14.5" fill="none" stroke="#a1a1aa" stroke-width="7" />
+    <!-- 6 Teeth, rotated to leave top/bottom clear for the T's shape -->
+    <rect x="28" y="13" width="8" height="5" rx="1" transform="rotate(30 32 36)" />
+    <rect x="28" y="13" width="8" height="5" rx="1" transform="rotate(90 32 36)" />
+    <rect x="28" y="13" width="8" height="5" rx="1" transform="rotate(150 32 36)" />
+    <rect x="28" y="13" width="8" height="5" rx="1" transform="rotate(210 32 36)" />
+    <rect x="28" y="13" width="8" height="5" rx="1" transform="rotate(270 32 36)" />
+    <rect x="28" y="13" width="8" height="5" rx="1" transform="rotate(330 32 36)" />
+  </g>
+
+  <!-- Piston (Monograma T, Amber Gradient) -->
+  <path d="M 10 10 L 54 10 L 54 12 L 50 12 L 50 14 L 54 14 L 54 16 L 50 16 L 50 18 L 54 18 L 54 22 L 38 22 L 38 56 L 26 56 L 26 22 L 10 22 L 10 18 L 14 18 L 14 16 L 10 16 L 10 14 L 14 14 L 14 12 L 10 12 Z M 32 31 A 5 5 0 1 0 32 41 A 5 5 0 1 0 32 31 Z" fill="url(#amber-grad)" fill-rule="evenodd" />
+
+  <!-- Wrist Pin Accent (Teal #2dd4bf, floating inside cutout) -->
+  <circle cx="32" cy="36" r="3" fill="#2dd4bf" />
+</svg>

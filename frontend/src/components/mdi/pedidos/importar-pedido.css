@@ -1,0 +1,216 @@
+/* ============================================================
+   «Importar para o pedido» (Onda R4 B2) — layout da janela `pedido-importar`. Pele do Financeiro (tokens --fin-* / --pv-*
+   de `pedidos-fin.css`, zero hex). Piso 1366×768: só a GRADE e as caixas de colar rolam por dentro (trilho escondido pela
+   regra global); nada abaixo de 12px.
+   ============================================================ */
+.pv1-imp {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+.pv1-imp .pv1-imp__limite {
+  font-size: 12px;
+  text-align: right;
+}
+.pv1-imp__contexto {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 12px 6px;
+  flex-wrap: wrap;
+}
+.pv1-imp__parte {
+  flex: 1 1 220px;
+  min-width: 200px;
+  max-width: 340px;
+  text-align: left;
+}
+.pv1-imp__tabela {
+  flex: 0 0 230px;
+}
+.pv1-imp__modos {
+  margin-left: auto;
+  align-self: center;
+}
+.pv1-imp .pv1-imp__nota {
+  margin: 0 12px;
+  padding: 4px 10px;
+  border-left: 3px solid var(--fin-aviso);
+  border-radius: 6px;
+  background: var(--fin-card-2);
+  color: var(--fin-texto-2);
+  font-size: 12px;
+}
+.pv1-imp__corpo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px 12px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* colar colunas: quatro caixas alinhadas pela linha */
+.pv1-imp__colagem {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 0.8fr 0.8fr;
+  gap: 8px;
+}
+.pv1-imp__coluna {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 4px;
+}
+.pv1-imp__coluna-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+.pv1-imp__coluna-cab .pv1-mute {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv1-imp__caixa {
+  flex: 1 1 auto;
+  min-height: 0;
+  resize: none;
+  padding: 6px 8px;
+  border: 1px solid var(--fin-in-borda);
+  border-radius: 8px;
+  background: var(--fin-in-bg);
+  color: var(--fin-texto);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+}
+.pv1-imp__caixa:focus-visible {
+  outline: 2px solid var(--fin-acao);
+  outline-offset: 1px;
+}
+
+/* arquivo */
+.pv1-imp__arquivo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px dashed var(--fin-borda);
+  border-radius: 10px;
+  padding: 10px 12px;
+  overflow: hidden;
+}
+.pv1-imp__dados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  align-content: start;
+  margin: 0;
+}
+.pv1-imp__dados dt {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fin-texto-3);
+}
+.pv1-imp__dados dd {
+  margin: 0;
+  font-size: 14px;
+}
+.pv1-imp__dados-largo {
+  grid-column: 1 / -1;
+}
+.pv1-imp .pv1-imp__dados .pv1-imp__nota {
+  margin: 0;
+}
+.pv1-imp__nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* prévia */
+.pv1-imp .pv1-imp__kpis {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.pv1-imp .pv1-imp__kpi {
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.pv1-imp .pv1-imp__kpi--on {
+  outline: 2px solid var(--fin-acao);
+  outline-offset: -2px;
+}
+.pv1-imp .pv1-imp__sub {
+  font-size: 12px;
+  font-weight: 700;
+}
+.pv1-imp .pv1-imp__info {
+  margin: 0;
+  font-size: 12px;
+}
+.pv1-imp__grade {
+  flex: 1 1 auto;
+  min-height: 160px;
+  display: flex;
+}
+.pv1-imp__grade > * {
+  flex: 1;
+  min-height: 0;
+}
+.pv1-imp__aceitar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pv1-imp__produto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv1-imp .pv1-imp__diverge {
+  font-weight: 800;
+}
+
+/* rodapé */
+.pv1-imp__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--fin-borda);
+  font-size: 13px;
+}
+.pv1-imp__msgs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pv1-imp .pv1-imp__msgs .pv1-modal__erro {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.pv1-imp .pv1-imp__bloqueio {
+  color: color-mix(in oklch, var(--fin-aviso) 55%, var(--fin-texto));
+  font-weight: 700;
+}
+.pv1-imp .pv1-imp__ok {
+  color: var(--fin-ok);
+  font-weight: 700;
+}

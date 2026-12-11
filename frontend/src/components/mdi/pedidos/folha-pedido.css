@@ -1,0 +1,257 @@
+/* ============================================================
+   FOLHA DO PEDIDO (modelos 13 e 1 do V1) no PAPEL — raspa R2, item 4. Só tokens do papel do V2 (`.fin-papel`); vermelho
+   (`--fin-risco`) só onde o V1 sinaliza. Fonte mínima 12 px. Na tela a folha não aparece (`.fin-impressao` = display:none);
+   no `@media print` o mecanismo da casa (`html[data-fin-imprime]`) a transforma na página.
+   ============================================================ */
+@layer components {
+  .fin-raiz.pvf {
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--fin-texto);
+    font-variant-numeric: tabular-nums;
+  }
+  .pvf .pvf-vermelho {
+    color: var(--fin-risco);
+  }
+  .pvf .pvf-azul {
+    color: var(--fin-acento);
+  }
+  .pvf .pvf-forte {
+    font-weight: 700;
+  }
+  .pvf .pvf-sublinhado {
+    text-decoration: underline;
+  }
+  .pvf .pvf-grande {
+    font-size: 14px;
+  }
+  .pvf .pvf-rot {
+    color: var(--fin-texto-3);
+  }
+  .pvf .pvf-val {
+    font-weight: 600;
+  }
+
+  /* cabeçalho */
+  .pvf .pvf-cab {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 110px;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 6px 8px;
+    border: 1px solid var(--fin-texto);
+  }
+  .pvf .pvf-logo img {
+    max-width: 100px;
+    max-height: 56px;
+    object-fit: contain;
+  }
+  .pvf .pvf-logo--ind {
+    justify-self: end;
+  }
+  .pvf .pvf-rep {
+    display: grid;
+    gap: 1px;
+  }
+  .pvf .pvf-rep--centro {
+    text-align: center;
+  }
+  .pvf .pvf-rep__nome {
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+
+  /* barra de informação */
+  .pvf .pvf-barra {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 0.8fr 0.8fr;
+    gap: 4px 12px;
+    margin-top: 4px;
+    padding: 4px 8px;
+    border: 1px solid var(--fin-borda);
+  }
+  .pvf .pvf-barra--1 {
+    grid-template-columns: 1fr 1.4fr 1fr;
+  }
+  .pvf .pvf-barra__col {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+  }
+  .pvf .pvf-barra--1 .pvf-barra__col:nth-child(2) {
+    text-align: center;
+  }
+  .pvf .pvf-barra--1 .pvf-barra__col:nth-child(3) {
+    text-align: right;
+  }
+
+  /* caixas (cliente, cobrança, transportadora, observações) */
+  .pvf .pvf-caixa {
+    margin-top: 4px;
+    padding: 0 8px 4px;
+    border: 1px solid var(--fin-borda);
+    break-inside: avoid;
+  }
+  .pvf .pvf-caixa__titulo {
+    margin: 0 -8px 4px;
+    padding: 2px 8px;
+    background: var(--fin-bg-2);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  .pvf .pvf-caixa__titulo--cinza {
+    background: var(--fin-texto-3);
+    color: var(--fin-card);
+  }
+  .pvf .pvf-linha {
+    display: flex;
+    gap: 4px 14px;
+    padding: 1px 0;
+  }
+  .pvf .pvf-campo {
+    flex: 1;
+    min-width: 0;
+  }
+  .pvf .pvf-par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .pvf .pvf-obs1 {
+    margin-top: 4px;
+    padding: 2px 8px 4px;
+    border: 1px solid var(--fin-borda);
+    min-height: 36px;
+  }
+  .pvf .pvf-obs1 p,
+  .pvf .pvf-obs13 {
+    margin: 2px 0 0;
+    white-space: pre-wrap;
+  }
+  .pvf .pvf-obs13 {
+    min-height: 40px;
+    color: var(--fin-risco);
+    font-weight: 700;
+  }
+
+  /* itens */
+  .pvf .pvf-itens {
+    width: 100%;
+    margin-top: 6px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .pvf .pvf-itens th {
+    padding: 3px 4px;
+    background: var(--fin-texto-3);
+    color: var(--fin-card);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .pvf--m1 .pvf-itens th {
+    background: var(--fin-bg-2);
+    color: var(--fin-texto);
+  }
+  .pvf .pvf-itens td {
+    padding: 3px 4px;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+  .pvf .pvf-item td {
+    border-bottom: 1px dashed var(--fin-borda);
+  }
+  .pvf--m13 .pvf-item td:nth-child(2),
+  .pvf--m13 .pvf-item td:nth-child(5),
+  .pvf--m13 .pvf-item td:nth-child(6) {
+    color: var(--fin-acento);
+    font-weight: 700;
+  }
+  .pvf .pvf-cod {
+    font-weight: 700;
+  }
+  .pvf .pvf-grupo td {
+    padding: 3px 4px;
+    background: var(--fin-texto-3);
+    color: var(--fin-card);
+    font-weight: 700;
+  }
+  .pvf--m1 .pvf-grupo td {
+    background: transparent;
+    color: var(--fin-texto);
+  }
+  .pvf .pvf-categoria td {
+    padding: 3px 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-top: 2px solid var(--fin-texto);
+  }
+  .pvf .pvf-sub td {
+    padding: 1px 4px 3px 22%;
+    background: var(--fin-bg-2);
+  }
+  .pvf .pvf-subtotal td {
+    padding: 3px 4px 6px;
+    font-weight: 700;
+  }
+  .pvf .pvf-al--right {
+    text-align: right;
+  }
+  .pvf .pvf-al--center {
+    text-align: center;
+  }
+  .pvf .pvf-itens tr {
+    break-inside: avoid;
+  }
+  .pvf .pvf-th {
+    break-after: avoid;
+  }
+
+  /* totais */
+  .pvf .pvf-rodape13 {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+    break-inside: avoid;
+  }
+  .pvf .pvf-caixas {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .pvf .pvf-caixinha {
+    display: grid;
+    text-align: center;
+    border: 1px solid var(--fin-borda);
+  }
+  .pvf .pvf-caixinha__tit {
+    padding: 2px;
+    background: var(--fin-texto-3);
+    color: var(--fin-card);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .pvf .pvf-caixinha b {
+    padding: 3px 2px;
+  }
+  .pvf .pvf-rodape1 {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--fin-borda);
+    break-inside: avoid;
+  }
+  .pvf .pvf-rodape1 > div {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+  }
+}

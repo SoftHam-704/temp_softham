@@ -1,0 +1,202 @@
+{
+  "DIAS_PARA_INATIVO": {
+    "valor": 180,
+    "origem": "src/iris/descobertas/pisos.ts:93"
+  },
+  "MESES_DA_BASE_DA_CARTEIRA": {
+    "valor": 12,
+    "origem": "src/iris/descobertas/pisos.ts:95"
+  },
+  "CLIENTES_MINIMOS_NA_CARTEIRA": {
+    "valor": 10,
+    "origem": "src/iris/descobertas/pisos.ts:100"
+  },
+  "DIAS_SEM_COMPRAR": {
+    "valor": 90,
+    "origem": "src/iris/rotinas/narrativas.ts:45"
+  },
+  "MESES_DO_HISTORICO_SEM_COMPRAR": {
+    "valor": 12,
+    "origem": "src/iris/rotinas/narrativas.ts:46"
+  },
+  "CORTE_ABC_A": {
+    "valor": 80,
+    "origem": "src/iris/rotinas/calculos.ts:13 (CORTE_ABC.a)"
+  },
+  "CORTE_ABC_B": {
+    "valor": 95,
+    "origem": "src/iris/rotinas/calculos.ts:13 (CORTE_ABC.b)"
+  },
+  "LIMIAR_DE_TOM_PCT": {
+    "valor": 10,
+    "origem": "src/iris/descobertas/pisos.ts:9 (LIMIAR_DE_TOM = 0,1)"
+  },
+  "CONTRIBUINTE_MINIMO_PCT": {
+    "valor": 1,
+    "origem": "src/iris/descobertas/pisos.ts:11 (CONTRIBUINTE_MINIMO = 0,01)"
+  },
+  "PEDIDOS_MINIMOS_NA_BASE": {
+    "valor": 5,
+    "origem": "src/iris/descobertas/pisos.ts:7"
+  },
+  "CLIENTES_MINIMOS": {
+    "valor": 5,
+    "origem": "src/iris/descobertas/pisos.ts:13"
+  },
+  "TOP3_NOTAVEL_PCT": {
+    "valor": 50,
+    "origem": "src/iris/descobertas/pisos.ts:22 (0,5)"
+  },
+  "TOP5_NOTAVEL_PCT": {
+    "valor": 70,
+    "origem": "src/iris/descobertas/pisos.ts:23 (0,7)"
+  },
+  "POSITIVACAO_NOTAVEL_PCT": {
+    "valor": 80,
+    "origem": "src/iris/descobertas/pisos.ts:25 (0,8)"
+  },
+  "CARTOES_MAXIMOS": {
+    "valor": 3,
+    "origem": "src/iris/descobertas/pisos.ts:29"
+  },
+  "MESES_DA_SERIE_AGIR_AGORA": {
+    "valor": 18,
+    "origem": "src/iris/descobertas/pisos.ts:46"
+  },
+  "JANELA_RECENTE_DIAS": {
+    "valor": 90,
+    "origem": "src/iris/descobertas/pisos.ts:56"
+  },
+  "AINDA_COMPRA_DIAS": {
+    "valor": 45,
+    "origem": "src/iris/descobertas/pisos.ts:58"
+  },
+  "QUEDA_MINIMA_DO_RITMO_PCT": {
+    "valor": 25,
+    "origem": "src/iris/descobertas/pisos.ts:60 (0,25)"
+  },
+  "MESES_ATIVOS_NA_BASE": {
+    "valor": 6,
+    "origem": "src/iris/descobertas/pisos.ts:62"
+  },
+  "DIAS_DE_COMPRA_NA_BASE": {
+    "valor": 5,
+    "origem": "src/iris/descobertas/pisos.ts:63"
+  },
+  "LINHAS_ENCOLHENDO": {
+    "valor": 5,
+    "origem": "src/iris/descobertas/pisos.ts:65"
+  },
+  "LINHAS_LARGOU": {
+    "valor": 5,
+    "origem": "src/iris/descobertas/pisos.ts:66"
+  },
+  "LINHAS_RELOGIO": {
+    "valor": 8,
+    "origem": "src/iris/descobertas/pisos.ts:67"
+  },
+  "COMPRAS_MINIMAS_DA_MARCA": {
+    "valor": 3,
+    "origem": "src/iris/descobertas/pisos.ts:69"
+  },
+  "SILENCIO_MINIMO_DIAS": {
+    "valor": 90,
+    "origem": "src/iris/descobertas/pisos.ts:73"
+  },
+  "SILENCIO_EM_CICLOS": {
+    "valor": 3,
+    "origem": "src/iris/descobertas/pisos.ts:74"
+  },
+  "MARCAS_LARGADAS_MINIMAS": {
+    "valor": 2,
+    "origem": "src/iris/descobertas/pisos.ts:76"
+  },
+  "JANELA_DA_MESMA_SEMANA_DIAS": {
+    "valor": 14,
+    "origem": "src/iris/descobertas/pisos.ts:78"
+  },
+  "RECOMPRAS_MINIMAS": {
+    "valor": 5,
+    "origem": "src/iris/descobertas/pisos.ts:80"
+  },
+  "RAZAO_MINIMA_DO_RELOGIO": {
+    "valor": "1,5",
+    "origem": "src/iris/descobertas/pisos.ts:86"
+  },
+  "DIFERENCA_MINIMA_DO_TICKET_PCT": {
+    "valor": 10,
+    "origem": "src/iris/rotinas/narrativas.ts:36 (0,1)"
+  },
+  "CLIENTE_PESADO_PCT": {
+    "valor": 25,
+    "origem": "src/iris/rotinas/narrativas.ts:38 (0,25)"
+  },
+  "MESES_MINIMOS_DO_PICO": {
+    "valor": 12,
+    "origem": "src/iris/rotinas/narrativas.ts:40"
+  },
+  "RAZAO_DO_PICO": {
+    "valor": "1,5",
+    "origem": "src/iris/rotinas/narrativas.ts:42 (provisório)"
+  },
+  "DIA_MINIMO_DA_PROJECAO": {
+    "valor": 15,
+    "origem": "src/iris/rotinas/projecao.ts:21"
+  },
+  "MESES_DE_PERFIL": {
+    "valor": 12,
+    "origem": "src/iris/rotinas/projecao.ts:23"
+  },
+  "PERFIL_MINIMO": {
+    "valor": 6,
+    "origem": "src/iris/rotinas/projecao.ts:24"
+  },
+  "MESES_DA_ROTINA": {
+    "valor": 12,
+    "origem": "src/iris/rotinas/periodo.ts:16"
+  },
+  "DIAS_DO_CURTO_PRAZO": {
+    "valor": 28,
+    "origem": "src/iris/rotinas/periodo.ts:17"
+  },
+  "INDUSTRIAS_NO_HEATMAP": {
+    "valor": 12,
+    "origem": "src/iris/rotinas/industrias.consultas.ts:14"
+  },
+  "INDUSTRIAS_NA_PONTE": {
+    "valor": 6,
+    "origem": "src/iris/rotinas/ponte.ts:19"
+  },
+  "LADO_DO_RANKING": {
+    "valor": 5,
+    "origem": "src/iris/rotinas/movimento.ts:100"
+  },
+  "SEM_BASE_LISTADAS": {
+    "valor": 3,
+    "origem": "src/iris/rotinas/movimento.ts:102"
+  },
+  "INDUSTRIAS_NA_TABELA": {
+    "valor": 8,
+    "origem": "src/iris/rotinas/industrias.ts:95"
+  },
+  "TOP_CLIENTES_PENETRACAO": {
+    "valor": 15,
+    "origem": "src/iris/canvas/penetracao/linhas.ts:4 (TOP_CLIENTES)"
+  },
+  "LIMITE_NAO_COMPRA": {
+    "valor": 2000,
+    "origem": "src/iris/rotinas/consultas.ts:338"
+  },
+  "META_VERDE_PCT": {
+    "valor": 100,
+    "origem": "src/iris/rotinas/faixas.ts:150 (cortes.ambar)"
+  },
+  "META_VERMELHO_PCT": {
+    "valor": 80,
+    "origem": "src/iris/rotinas/faixas.ts:150 (cortes.vermelho)"
+  },
+  "INATIVOS_VERMELHO_PCT": {
+    "valor": 10,
+    "origem": "src/iris/rotinas/faixas.ts:159 (cortes.vermelho; provisório, revisar em 23/11/2026)"
+  }
+}
